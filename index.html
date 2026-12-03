@@ -332,6 +332,12 @@ a { color: inherit; }
 
 /* Sehr niedrige Fenster: zuerst verschwindet die Dekoration */
 @media (min-width: 821px) and (max-height: 640px) { .side-name { display: none; } }
+/* Niedrige Fenster: Foto und Hashtags etwas kompakter, damit die Leiste nie scrollen muss */
+@media (min-width: 821px) and (max-height: 720px) {
+  .photo { height: 86px; }
+  .chips { gap: 5px; }
+  .chip { min-height: 24px; padding: 2px 9px; font-size: 11.5px; }
+}
 
 
 /* =========================================================
@@ -422,6 +428,14 @@ a { color: inherit; }
   96%, 100% { opacity: 0; transform: scaleX(.55) scaleY(.92); }
 }
 
+
+/* ---------- Slide-Boxen: wischen endlos zur Seite ---------- */
+.slider { display: block; overflow: hidden; aspect-ratio: var(--r, 1 / 1); }   /* --r kommt aus dem ersten Bild (script.js) */
+.slider-track { display: flex; height: 100%; will-change: transform; }
+.slider-track.is-moving { transition: transform .75s cubic-bezier(.65, 0, .35, 1); }
+.box--media .slider-track img { flex: none; width: 100%; height: 100%; object-fit: cover; }
+.box.is-missing .slider { display: none; }
+
 /* ---------- #tag-Pill: exakt die Farbe der Seitenleiste ---------- */
 .pill {
   position: absolute;
@@ -477,7 +491,7 @@ a { color: inherit; }
   min-height: 160px;
   background-color: var(--c, #f1f1ec);
 }
-.modal-media { display: grid; place-items: center; }
+.modal-media { display: grid; place-items: center; gap: 6px; }
 .modal-media img,
 .modal-media video { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; }
 .modal-preview.is-free { background: #f1f1ec; }
@@ -629,38 +643,94 @@ html.modal-open { overflow: hidden; }
 
           <!-- ===== Medien liegen im Ordner feed/ neben dieser Datei =====
                Aufbau einer Box:
-               data-tags  : genau ein Hashtag (uxui, print, socialmedia, journal)
+               data-tags  : genau ein Hashtag (uxui, print, socialmedia, journal, logo, poster, fotos, zeichnungen)
                data-title : Titel im Overview-Fenster
                --c        : Farbe, solange das Bild noch lädt (bzw. fehlt)
                box--media : Box passt sich dem Seitenverhältnis des Mediums an
                box--free  : freigestellt, ohne Fläche/Rahmen/Schatten (Punktraster scheint durch) -->
 
-          <!-- 1) Video im Ping-Pong-Loop (vorwärts, dann rückwärts – siehe script.js) -->
+          <!-- Reihenfolge ist bewusst gemischt (Video, Slider, Bild, Foto …), damit jede der 4 Spalten
+               abwechslungsreich und ausgewogen gefüllt wird.
+               Slider (.box--slider): alle <img> im .slider-track, script.js wischt sie endlos weiter.
+               Video: muted + playsinline + autoplay + loop. -->
+
           <button class="box box--media" type="button" data-n="1" data-tags="uxui" data-title="sameSpot" style="--c:#2f5435" aria-haspopup="dialog">
-            <video class="pingpong" src="feed/samespot-loop.mp4" muted playsinline autoplay preload="auto" disablepictureinpicture></video>
+            <video class="pingpong" src="feed/samespot-loop.mp4" muted playsinline autoplay preload="metadata" disablepictureinpicture></video>
             <span class="pill tile-tags"></span>
           </button>
 
-          <!-- 2) Bildkarte -->
-          <button class="box box--media" type="button" data-n="2" data-tags="uxui" data-title="Kino Grimm" style="--c:#1b1b1b" aria-haspopup="dialog">
+          <button class="box box--media box--slider" type="button" data-n="2" data-tags="logo" data-title="Zodiac Logos" style="--c:#e9e4f0" aria-haspopup="dialog">
+            <span class="slider" aria-hidden="true"><span class="slider-track">
+              <img src="feed/zodiac1.png" alt="" loading="lazy">
+              <img src="feed/zodiac2.png" alt="" loading="lazy">
+              <img src="feed/zodiac3.png" alt="" loading="lazy">
+              <img src="feed/zodiac4.png" alt="" loading="lazy">
+              <img src="feed/zodiac5.png" alt="" loading="lazy">
+              <img src="feed/zodiac6.png" alt="" loading="lazy">
+              <img src="feed/zodiac7.png" alt="" loading="lazy">
+            </span></span>
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media" type="button" data-n="3" data-tags="uxui" data-title="Kino Grimm" style="--c:#1b1b1b" aria-haspopup="dialog">
             <img src="feed/kinogrimm.jpg" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
           </button>
 
-          <!-- 3) Freigestelltes PNG, ohne Box -->
-          <button class="box box--media box--free" type="button" data-n="3" data-tags="journal" data-title="Think outside" aria-haspopup="dialog">
+          <button class="box box--media" type="button" data-n="4" data-tags="poster" data-title="Ergonomie-Poster" style="--c:#e3eae2" aria-haspopup="dialog">
+            <img src="feed/ergonomieposter.png" alt="" loading="lazy">
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media" type="button" data-n="5" data-tags="uxui" data-title="GreenSip" style="--c:#cfe3cf" aria-haspopup="dialog">
+            <video src="feed/greensip.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media box--slider" type="button" data-n="6" data-tags="poster" data-title="Yungblud" style="--c:#1f1f1f" aria-haspopup="dialog">
+            <span class="slider" aria-hidden="true"><span class="slider-track">
+              <img src="feed/yungblood1.png" alt="" loading="lazy">
+              <img src="feed/yungblood2.png" alt="" loading="lazy">
+              <img src="feed/yungblood3.png" alt="" loading="lazy">
+            </span></span>
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media" type="button" data-n="7" data-tags="fotos" data-title="Venedig" style="--c:#d9dcd3" aria-haspopup="dialog">
+            <img src="feed/venedig.png" alt="" loading="lazy">
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media box--free box--free" type="button" data-n="8" data-tags="journal" data-title="Think outside" aria-haspopup="dialog">
             <img src="feed/thinkoutside.png" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
           </button>
 
-          <!-- 4) Bildkarte -->
-          <button class="box box--media" type="button" data-n="4" data-tags="socialmedia" data-title="Bergedorfer Tierhilfe" style="--c:#e3eae2" aria-haspopup="dialog">
+          <button class="box box--media box--slider" type="button" data-n="9" data-tags="zeichnungen" data-title="Zeichnungen 1" style="--c:#f1f0ea" aria-haspopup="dialog">
+            <span class="slider" aria-hidden="true"><span class="slider-track">
+              <img src="feed/z11.png" alt="" loading="lazy">
+              <img src="feed/z12.png" alt="" loading="lazy">
+              <img src="feed/z13.png" alt="" loading="lazy">
+            </span></span>
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media" type="button" data-n="10" data-tags="socialmedia" data-title="Bergedorfer Tierhilfe" style="--c:#e3eae2" aria-haspopup="dialog">
             <img src="feed/bergedorfertierhilfe.jpg" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
           </button>
 
-          <!-- 5) Flyer: klappt sanft auf und zu (zwei freigestellte PNGs übereinander) -->
-          <button class="box box--media box--free" type="button" data-n="5" data-tags="print" data-title="Arch &amp; Barre" aria-haspopup="dialog">
+          <button class="box box--media" type="button" data-n="11" data-tags="uxui" data-title="Memory Capsule" style="--c:#c9d6c8" aria-haspopup="dialog">
+            <video src="feed/memorycapsule.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media" type="button" data-n="12" data-tags="fotos" data-title="Journalbuch" style="--c:#ecebe4" aria-haspopup="dialog">
+            <img src="feed/journalbuch.png" alt="" loading="lazy">
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media box--free box--free" type="button" data-n="13" data-tags="print" data-title="Arch &amp; Barre" aria-haspopup="dialog">
             <span class="fold-stack">
               <img class="af-closed" src="feed/archandbarre_2.png" alt="">
               <img class="af-open" data-modal src="feed/archandbarre_1.png" alt="">
@@ -668,8 +738,34 @@ html.modal-open { overflow: hidden; }
             <span class="pill tile-tags"></span>
           </button>
 
-          <!-- 6) Bildkarte -->
-          <button class="box box--media" type="button" data-n="6" data-tags="socialmedia" data-title="UX Receipt" style="--c:#d9dcd3" aria-haspopup="dialog">
+          <button class="box box--media box--slider" type="button" data-n="14" data-tags="poster" data-title="Grundlagen PC" style="--c:#e9eae3" aria-haspopup="dialog">
+            <span class="slider" aria-hidden="true"><span class="slider-track">
+              <img src="feed/grundlagenpc1.png" alt="" loading="lazy">
+              <img src="feed/grundlagenpc2.png" alt="" loading="lazy">
+            </span></span>
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media" type="button" data-n="15" data-tags="fotos" data-title="Plentymarkets" style="--c:#dddcd4" aria-haspopup="dialog">
+            <img src="feed/plentymarkets.png" alt="" loading="lazy">
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media" type="button" data-n="16" data-tags="uxui" data-title="Zodiac" style="--c:#e9e4f0" aria-haspopup="dialog">
+            <video src="feed/zodiac.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media box--slider" type="button" data-n="17" data-tags="zeichnungen" data-title="Zeichnungen 2" style="--c:#f1f0ea" aria-haspopup="dialog">
+            <span class="slider" aria-hidden="true"><span class="slider-track">
+              <img src="feed/z21.png" alt="" loading="lazy">
+              <img src="feed/z22.png" alt="" loading="lazy">
+              <img src="feed/z23.png" alt="" loading="lazy">
+            </span></span>
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <button class="box box--media" type="button" data-n="18" data-tags="socialmedia" data-title="UX Receipt" style="--c:#d9dcd3" aria-haspopup="dialog">
             <img src="feed/uxreceipt.jpg" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
           </button>
@@ -777,6 +873,10 @@ html.modal-open { overflow: hidden; }
   /* ---------- Hashtags (id muss zu data-tags im HTML passen) ---------- */
   var TAGS = [
     { id: "uxui",        de: "#uxui",        en: "#uxui" },
+    { id: "logo",        de: "#logo",        en: "#logo" },
+    { id: "poster",      de: "#poster",      en: "#poster" },
+    { id: "fotos",       de: "#fotos",       en: "#photos" },
+    { id: "zeichnungen", de: "#zeichnungen", en: "#drawings" },
     { id: "print",       de: "#print",       en: "#print" },
     { id: "socialmedia", de: "#socialmedia", en: "#socialmedia" },
     { id: "journal",     de: "#journal",     en: "#journal" }
@@ -955,6 +1055,66 @@ html.modal-open { overflow: hidden; }
   }
   $$("video.pingpong").forEach(pingPong);
 
+  // Slide-Boxen: wischen alle paar Sekunden zur Seite, endlos (das erste Bild wird hinten als Klon angehängt,
+  // nach dem letzten Wisch springt die Spur unsichtbar auf 0 zurück – ohne sichtbaren Sprung)
+  var SLIDE_EVERY = 2800;   // Millisekunden zwischen den Wischern
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function slider(box, index) {
+    var track = $(".slider-track", box);
+    var imgs = $$("img", track);
+    var n = imgs.length;
+    if (n < 2) { return; }
+
+    // Seitenverhältnis der Box = Seitenverhältnis des ersten Bildes
+    function setRatio() {
+      if (imgs[0].naturalWidth) { $(".slider", box).style.setProperty("--r", imgs[0].naturalWidth + " / " + imgs[0].naturalHeight); }
+    }
+    imgs[0].addEventListener("load", setRatio);
+    setRatio();
+
+    var clone = imgs[0].cloneNode();
+    clone.setAttribute("data-clone", "");
+    clone.removeAttribute("loading");
+    track.appendChild(clone);
+
+    var i = 0, onScreen = true, timer = 0;
+    function next() {
+      i++;
+      track.classList.add("is-moving");
+      track.style.transform = "translateX(" + (-i * 100) + "%)";
+    }
+    track.addEventListener("transitionend", function () {
+      if (i >= n) {                       // beim Klon angekommen: unsichtbar zurück auf Bild 1
+        track.classList.remove("is-moving");
+        i = 0;
+        track.style.transform = "translateX(0)";
+        void track.offsetWidth;           // Reflow, damit der nächste Wisch wieder animiert
+      }
+    });
+    function tick() {
+      if (onScreen && !document.hidden && !box.hidden) { next(); }
+      timer = setTimeout(tick, SLIDE_EVERY);
+    }
+    if (reduceMotion) { return; }         // "Bewegung reduzieren": Slider bleibt auf Bild 1
+    timer = setTimeout(tick, 1200 + index * 650);   // Versatz, damit nicht alle gleichzeitig wischen
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; }).observe(box);
+    }
+  }
+  $$(".box--slider").forEach(slider);
+
+  // Videos mit Loop pausieren, wenn sie nicht im Bild sind (spart Akku)
+  if ("IntersectionObserver" in window) {
+    var vio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var v = en.target;
+        if (en.isIntersecting) { var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); } } else { v.pause(); }
+      });
+    });
+    $$("video[loop]").forEach(function (v) { if (!reduceMotion) { vio.observe(v); } else { v.pause(); } });
+  }
+
   /* ---------- Overview-Fenster ---------- */
   var modal = $("#modal");
   var opener = null;   // Box, die das Fenster geöffnet hat (Fokus geht beim Schließen dorthin zurück)
@@ -976,6 +1136,14 @@ html.modal-open { overflow: hidden; }
       v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
       media.appendChild(v);
       var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); }
+    } else if ($(".slider", box)) {
+      // Serie: alle Bilder (ohne den Klon für den Endlos-Loop) untereinander zeigen
+      $$(".slider-track img:not([data-clone])", box).forEach(function (src) {
+        var si = document.createElement("img");
+        si.src = src.getAttribute("src");
+        si.alt = box.getAttribute("data-title");
+        media.appendChild(si);
+      });
     } else if (image) {
       var im = document.createElement("img");
       im.src = image.getAttribute("src");
