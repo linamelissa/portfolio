@@ -391,13 +391,12 @@ a { color: inherit; }
     repeating-linear-gradient(45deg, transparent 0 9px, var(--hatch, rgba(0,0,0,.035)) 9px 10px);
   overflow: hidden;
   break-inside: avoid;
-  cursor: pointer;
+  cursor: default;           /* Boxen sind vorerst nicht klickbar */
   box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 18px rgba(0,0,0,.07);
   transition: transform .2s ease, box-shadow .2s ease;
 }
 .box[hidden] { display: none; }
-.box:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 14px 26px rgba(0,0,0,.12); }
-.box:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* kein Hover-Effekt, solange die Boxen nicht klickbar sind */
 
 
 /* ---------- Medien-Boxen (echte Bilder/Videos) ---------- */
@@ -409,8 +408,6 @@ a { color: inherit; }
 
 /* Freigestellt: keine Fläche, kein Rahmen, kein Schatten – die Dots scheinen durch */
 .box--free { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
-.box--free:hover { box-shadow: none; }
-.box--free:focus-visible { border-radius: 10px; }
 
 /* Flyer-Animation: eingeklappt (_2) -> aufgeklappt (_1), endlos und weich */
 .fold-stack { display: grid; }
@@ -435,6 +432,18 @@ a { color: inherit; }
 .slider-track.is-moving { transition: transform .75s cubic-bezier(.65, 0, .35, 1); }
 .box--media .slider-track img { flex: none; width: 100%; height: 100%; object-fit: cover; }
 .box.is-missing .slider { display: none; }
+
+/* ---------- Ausschnitt-Box: langes Layout gleitet hoch und runter ---------- */
+/* Sichtbar ist ein Drittel der Bildhöhe (--r wird in script.js aus dem Bild berechnet). Das Bild ist 3x so hoch
+   wie die Box, es wandert also um 2/3 seiner eigenen Höhe (-66.667 %). Kurze Pausen oben und unten. */
+.scroller { display: block; overflow: hidden; aspect-ratio: var(--r, 3 / 4); }
+.box--media .scroller-img { height: auto; animation: scroller 18s infinite; will-change: transform; }
+@keyframes scroller {
+  0%, 10%   { transform: translateY(0);         animation-timing-function: ease-in-out; }
+  50%, 60%  { transform: translateY(-66.667%);  animation-timing-function: ease-in-out; }
+  100%      { transform: translateY(0); }
+}
+.box.is-missing .scroller { display: none; }
 
 /* ---------- #tag-Pill: exakt die Farbe der Seitenleiste ---------- */
 .pill {
@@ -543,7 +552,8 @@ html.modal-open { overflow: hidden; }
   html { scroll-behavior: auto; }
   .af-closed { animation: none; opacity: 0; }
   .af-open { animation: none; opacity: 1; transform: none; }
-  .box, .box:hover { transition: none; transform: none; }
+  .box { transition: none; }
+  .scroller-img { animation: none; }
   .modal[open] { animation: none; }
 }
 </style>
@@ -642,6 +652,9 @@ html.modal-open { overflow: hidden; }
         <section class="feed" id="feed" aria-label="Feed" data-i18n-aria="h1">
 
           <!-- ===== Medien liegen im Ordner feed/ neben dieser Datei =====
+               HINWEIS: Die Boxen sind vorerst NICHT klickbar (<article> statt <button>). Zum Reaktivieren des
+               Overview-Fensters: <article> wieder in <button type="button" aria-haspopup="dialog"> ändern und in
+               script.js MODAL_ENABLED auf true setzen.
                Aufbau einer Box:
                data-tags  : genau ein Hashtag (uxui, print, socialmedia, journal, logo, poster, fotos, zeichnungen)
                data-title : Titel im Overview-Fenster
@@ -654,12 +667,12 @@ html.modal-open { overflow: hidden; }
                Slider (.box--slider): alle <img> im .slider-track, script.js wischt sie endlos weiter.
                Video: muted + playsinline + autoplay + loop. -->
 
-          <button class="box box--media" type="button" data-n="1" data-tags="uxui" data-title="sameSpot" style="--c:#2f5435" aria-haspopup="dialog">
+          <article class="box box--media" data-n="1" data-tags="uxui" data-title="sameSpot" style="--c:#2f5435">
             <video class="pingpong" src="feed/samespot-loop.mp4" muted playsinline autoplay preload="metadata" disablepictureinpicture></video>
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media box--slider" type="button" data-n="2" data-tags="logo" data-title="Zodiac Logos" style="--c:#e9e4f0" aria-haspopup="dialog">
+          <article class="box box--media box--slider" data-n="2" data-tags="logo" data-title="Zodiac Logos" style="--c:#e9e4f0">
             <span class="slider" aria-hidden="true"><span class="slider-track">
               <img src="feed/zodiac1.png" alt="" loading="lazy">
               <img src="feed/zodiac2.png" alt="" loading="lazy">
@@ -670,106 +683,121 @@ html.modal-open { overflow: hidden; }
               <img src="feed/zodiac7.png" alt="" loading="lazy">
             </span></span>
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media" type="button" data-n="3" data-tags="uxui" data-title="Kino Grimm" style="--c:#1b1b1b" aria-haspopup="dialog">
+          <article class="box box--media" data-n="3" data-tags="uxui" data-title="Kino Grimm" style="--c:#1b1b1b">
             <img src="feed/kinogrimm.jpg" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media" type="button" data-n="4" data-tags="poster" data-title="Ergonomie-Poster" style="--c:#e3eae2" aria-haspopup="dialog">
+          <article class="box box--media" data-n="4" data-tags="poster" data-title="Ergonomie-Poster" style="--c:#e3eae2">
             <img src="feed/ergonomieposter.png" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media" type="button" data-n="5" data-tags="uxui" data-title="GreenSip" style="--c:#cfe3cf" aria-haspopup="dialog">
+          <article class="box box--media" data-n="5" data-tags="uxui" data-title="GreenSip" style="--c:#cfe3cf">
             <video src="feed/greensip.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media box--slider" type="button" data-n="6" data-tags="poster" data-title="Yungblud" style="--c:#1f1f1f" aria-haspopup="dialog">
+          <article class="box box--media box--scroll" data-n="6" data-tags="uxui" data-title="pr.druck" style="--c:#e3eae2">
+            <!-- Langes Layout: nur ein Drittel der Höhe sichtbar, das Bild gleitet hoch und runter (CSS @keyframes scroller) -->
+            <span class="scroller" aria-hidden="true"><img class="scroller-img" src="feed/prdruck.png" alt="" loading="lazy"></span>
+            <span class="pill tile-tags"></span>
+          </article>
+
+          <article class="box box--media box--slider" data-n="7" data-tags="poster" data-title="Yungblud" style="--c:#1f1f1f">
             <span class="slider" aria-hidden="true"><span class="slider-track">
               <img src="feed/yungblood1.png" alt="" loading="lazy">
               <img src="feed/yungblood2.png" alt="" loading="lazy">
               <img src="feed/yungblood3.png" alt="" loading="lazy">
             </span></span>
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media" type="button" data-n="7" data-tags="fotos" data-title="Venedig" style="--c:#d9dcd3" aria-haspopup="dialog">
+          <article class="box box--media" data-n="8" data-tags="fotos" data-title="Venedig" style="--c:#d9dcd3">
             <img src="feed/venedig.png" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media box--free box--free" type="button" data-n="8" data-tags="journal" data-title="Think outside" aria-haspopup="dialog">
+          <article class="box box--media box--free box--free" data-n="9" data-tags="journal" data-title="Think outside">
             <img src="feed/thinkoutside.png" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media box--slider" type="button" data-n="9" data-tags="zeichnungen" data-title="Zeichnungen 1" style="--c:#f1f0ea" aria-haspopup="dialog">
+          <article class="box box--media box--slider" data-n="10" data-tags="zeichnungen" data-title="Zeichnungen 1" style="--c:#f1f0ea">
             <span class="slider" aria-hidden="true"><span class="slider-track">
               <img src="feed/z11.png" alt="" loading="lazy">
               <img src="feed/z12.png" alt="" loading="lazy">
               <img src="feed/z13.png" alt="" loading="lazy">
             </span></span>
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media" type="button" data-n="10" data-tags="socialmedia" data-title="Bergedorfer Tierhilfe" style="--c:#e3eae2" aria-haspopup="dialog">
+          <article class="box box--media" data-n="11" data-tags="animation" data-title="Schreibtisch" style="--c:#9fbfa2">
+            <video src="feed/schreibtisch.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
+            <span class="pill tile-tags"></span>
+          </article>
+
+          <article class="box box--media" data-n="12" data-tags="socialmedia" data-title="Bergedorfer Tierhilfe" style="--c:#e3eae2">
             <img src="feed/bergedorfertierhilfe.jpg" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media" type="button" data-n="11" data-tags="uxui" data-title="Memory Capsule" style="--c:#c9d6c8" aria-haspopup="dialog">
+          <article class="box box--media" data-n="13" data-tags="uxui" data-title="Memory Capsule" style="--c:#c9d6c8">
             <video src="feed/memorycapsule.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media" type="button" data-n="12" data-tags="fotos" data-title="Journalbuch" style="--c:#ecebe4" aria-haspopup="dialog">
+          <article class="box box--media" data-n="14" data-tags="fotos" data-title="Journalbuch" style="--c:#ecebe4">
             <img src="feed/journalbuch.png" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media box--free box--free" type="button" data-n="13" data-tags="print" data-title="Arch &amp; Barre" aria-haspopup="dialog">
+          <article class="box box--media box--free box--free" data-n="15" data-tags="print" data-title="Arch &amp; Barre">
             <span class="fold-stack">
               <img class="af-closed" src="feed/archandbarre_2.png" alt="">
               <img class="af-open" data-modal src="feed/archandbarre_1.png" alt="">
             </span>
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media box--slider" type="button" data-n="14" data-tags="poster" data-title="Grundlagen PC" style="--c:#e9eae3" aria-haspopup="dialog">
+          <article class="box box--media box--slider" data-n="16" data-tags="poster" data-title="Grundlagen PC" style="--c:#e9eae3">
             <span class="slider" aria-hidden="true"><span class="slider-track">
               <img src="feed/grundlagenpc1.png" alt="" loading="lazy">
               <img src="feed/grundlagenpc2.png" alt="" loading="lazy">
             </span></span>
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media" type="button" data-n="15" data-tags="fotos" data-title="Plentymarkets" style="--c:#dddcd4" aria-haspopup="dialog">
+          <article class="box box--media" data-n="17" data-tags="uxui" data-title="Tara Mandle" style="--c:#e9eae3">
+            <img src="feed/taramandle.png" alt="" loading="lazy">
+            <span class="pill tile-tags"></span>
+          </article>
+
+          <article class="box box--media" data-n="18" data-tags="fotos" data-title="Plentymarkets" style="--c:#dddcd4">
             <img src="feed/plentymarkets.png" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media" type="button" data-n="16" data-tags="uxui" data-title="Zodiac" style="--c:#e9e4f0" aria-haspopup="dialog">
+          <article class="box box--media" data-n="19" data-tags="uxui" data-title="Zodiac" style="--c:#e9e4f0">
             <video src="feed/zodiac.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media box--slider" type="button" data-n="17" data-tags="zeichnungen" data-title="Zeichnungen 2" style="--c:#f1f0ea" aria-haspopup="dialog">
+          <article class="box box--media box--slider" data-n="20" data-tags="zeichnungen" data-title="Zeichnungen 2" style="--c:#f1f0ea">
             <span class="slider" aria-hidden="true"><span class="slider-track">
               <img src="feed/z21.png" alt="" loading="lazy">
               <img src="feed/z22.png" alt="" loading="lazy">
               <img src="feed/z23.png" alt="" loading="lazy">
             </span></span>
             <span class="pill tile-tags"></span>
-          </button>
+          </article>
 
-          <button class="box box--media" type="button" data-n="18" data-tags="socialmedia" data-title="UX Receipt" style="--c:#d9dcd3" aria-haspopup="dialog">
+          <article class="box box--media" data-n="21" data-tags="socialmedia" data-title="UX Receipt" style="--c:#d9dcd3">
             <img src="feed/uxreceipt.jpg" alt="" loading="lazy">
             <span class="pill tile-tags"></span>
-          </button>
-
+          </article>
         </section>
       </div>
 
@@ -816,7 +844,7 @@ html.modal-open { overflow: hidden; }
       modal_desc: "Hier steht später ein kurzer Beschreibungstext: worum es in dem Projekt ging, welche Rolle du hattest und was am Ende dabei herauskam.",
       modal_details: "Details", modal_role: "Rolle", modal_period: "Zeitraum", modal_tools: "Werkzeuge", modal_ph: "Platzhalter",
       modal_notes_h: "Notizen", modal_notes: "Platz für Notizen, Prozess-Schritte, Links …",
-      box_label: "{title}, {tag} – Details öffnen",
+      box_label: "{title}, {tag}",
       wip: "work in progress – brauche nur noch einen kurzen moment :)",
       skip: "Zum Inhalt springen",
       side_label: "Seitenleiste",
@@ -845,7 +873,7 @@ html.modal-open { overflow: hidden; }
       modal_desc: "A short description goes here later: what the project was about, what your role was and what came out of it.",
       modal_details: "Details", modal_role: "Role", modal_period: "Period", modal_tools: "Tools", modal_ph: "Placeholder",
       modal_notes_h: "Notes", modal_notes: "Space for notes, process steps, links …",
-      box_label: "{title}, {tag} – open details",
+      box_label: "{title}, {tag}",
       wip: "work in progress – I just need a quick moment :)",
       skip: "Skip to content",
       side_label: "Sidebar",
@@ -879,7 +907,8 @@ html.modal-open { overflow: hidden; }
     { id: "zeichnungen", de: "#zeichnungen", en: "#drawings" },
     { id: "print",       de: "#print",       en: "#print" },
     { id: "socialmedia", de: "#socialmedia", en: "#socialmedia" },
-    { id: "journal",     de: "#journal",     en: "#journal" }
+    { id: "journal",     de: "#journal",     en: "#journal" },
+    { id: "animation",   de: "#animation",   en: "#animation" }
   ];
 
   /* ---------- Hilfsfunktionen ---------- */
@@ -1055,6 +1084,16 @@ html.modal-open { overflow: hidden; }
   }
   $$("video.pingpong").forEach(pingPong);
 
+  // Ausschnitt-Box: sichtbar ist 1/3 der Bildhöhe -> Seitenverhältnis = Breite / (Höhe / 3)
+  $$(".box--scroll").forEach(function (box) {
+    var img = $(".scroller-img", box);
+    function setRatio() {
+      if (img.naturalWidth) { $(".scroller", box).style.setProperty("--r", img.naturalWidth + " / " + (img.naturalHeight / 3)); }
+    }
+    img.addEventListener("load", setRatio);
+    setRatio();
+  });
+
   // Slide-Boxen: wischen alle paar Sekunden zur Seite, endlos (das erste Bild wird hinten als Klon angehängt,
   // nach dem letzten Wisch springt die Spur unsichtbar auf 0 zurück – ohne sichtbaren Sprung)
   var SLIDE_EVERY = 2800;   // Millisekunden zwischen den Wischern
@@ -1156,7 +1195,11 @@ html.modal-open { overflow: hidden; }
     modal.showModal();
   }
 
+  // Overview-Fenster vorerst AUS: Klick auf eine Box tut nichts. Zum Aktivieren auf true setzen
+  // (und im HTML die <article class="box"> wieder zu <button type="button" aria-haspopup="dialog"> machen).
+  var MODAL_ENABLED = false;
   $("#feed").addEventListener("click", function (e) {
+    if (!MODAL_ENABLED) { return; }
     var box = e.target.closest(".box");
     if (box) { openModal(box); }
   });
