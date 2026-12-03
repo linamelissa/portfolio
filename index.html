@@ -1,4 +1,4 @@
-<!doctype html> 
+<!doctype html>
 <html lang="de">
 <head>
   <meta charset="utf-8">
@@ -333,100 +333,204 @@ a { color: inherit; }
 /* Sehr niedrige Fenster: zuerst verschwindet die Dekoration */
 @media (min-width: 821px) and (max-height: 640px) { .side-name { display: none; } }
 
-/* ---------- Inhalt ---------- */
+
+/* =========================================================
+   INHALT: Feed (Masonry) – alles ab hier betrifft nur die rechte Seite
+   ========================================================= */
+:root {
+  --feed-gap: 14px;       /* Abstand zwischen den Boxen */
+  --box-radius: 16px;     /* leicht abgerundete Ecken */
+  --doodle: #8a9d8b;      /* Farbe der Kritzeleien */
+}
+
 .content {
   flex: 1;
   min-width: 0;
-  max-width: 1120px;
-  padding: 28px 28px 56px 8px;
+  max-width: 1280px;
+  min-height: 100vh;
+  padding: 36px 32px 28px 40px;
+  display: flex;
+  flex-direction: column;
 }
 .content:focus { outline: none; }
 
-.content-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.content-head h1 { font: 700 30px/1.2 var(--font-display); }
-.wip { font: 700 clamp(28px, 4.2vw, 56px)/1.2 var(--font-display); max-width: 18ch; padding-top: 12vh; }
+/* ---------- Raster: 4 Spalten, darunter 2, dann 1 ---------- */
+.feed-wrap { position: relative; padding-bottom: 64px; }   /* unten Platz für Kritzeleien */
+.feed {
+  position: relative;
+  z-index: 1;                       /* Boxen liegen über den Kritzeleien */
+  column-count: 4;
+  column-gap: var(--feed-gap);
+}
+@media (max-width: 1000px) { .feed { column-count: 2; } }
+@media (max-width: 520px)  { .feed { column-count: 1; } }
+
+/* ---------- Eine Box (Testbox) ---------- */
+/*  Jede Box ist ein <button>, damit sie per Tastatur erreichbar ist.
+    --r  = Seitenverhältnis (hochformatig, quadratisch, querformatig)
+    --c  = Flächenfarbe; Box ersetzt später ein Bild: background-image setzen */
+.box {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 var(--feed-gap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--box-radius);
+  aspect-ratio: var(--r, 1 / 1);
+  background-color: var(--c, #e9eae3);
+  /* dezente Platzhalter-Optik: leichter Verlauf + feine Schraffur */
+  background-image:
+    linear-gradient(150deg, rgba(255,255,255,.22), rgba(0,0,0,.05)),
+    repeating-linear-gradient(45deg, transparent 0 9px, var(--hatch, rgba(0,0,0,.035)) 9px 10px);
+  overflow: hidden;
+  break-inside: avoid;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 18px rgba(0,0,0,.07);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.box[hidden] { display: none; }
+.box:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 14px 26px rgba(0,0,0,.12); }
+.box:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+
+/* ---------- Medien-Boxen (echte Bilder/Videos) ---------- */
+.box--media { aspect-ratio: auto; min-height: 90px; background-image: none; }   /* Höhe richtet sich nach dem Medium */
+.box--media img,
+.box--media video { display: block; width: 100%; height: auto; }
+.box.is-missing { aspect-ratio: 4 / 5; }                                        /* Datei fehlt: ruhige Platzhalterfläche */
+.box.is-missing img, .box.is-missing video { display: none; }
+
+/* Freigestellt: keine Fläche, kein Rahmen, kein Schatten – die Dots scheinen durch */
+.box--free { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+.box--free:hover { box-shadow: none; }
+.box--free:focus-visible { border-radius: 10px; }
+
+/* Flyer-Animation: eingeklappt (_2) -> aufgeklappt (_1), endlos und weich */
+.fold-stack { display: grid; }
+.fold-stack img { grid-area: 1 / 1; align-self: end; justify-self: center; transform-origin: 50% 100%; will-change: transform, opacity; }
+.af-open   { animation: af-open 9s ease-in-out infinite; }
+.af-closed { animation: af-closed 9s ease-in-out infinite; }
+@keyframes af-closed {
+  0%, 36%   { opacity: 1; transform: scale(1); }
+  46%, 90%  { opacity: 0; transform: scale(.9); }
+  100%      { opacity: 1; transform: scale(1); }
+}
+@keyframes af-open {
+  0%, 36%   { opacity: 0; transform: scaleX(.55) scaleY(.92); }
+  50%, 84%  { opacity: 1; transform: scale(1); }
+  96%, 100% { opacity: 0; transform: scaleX(.55) scaleY(.92); }
+}
+
+/* ---------- #tag-Pill: exakt die Farbe der Seitenleiste ---------- */
+.pill {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--side-bg);
+  border: 1px solid rgba(255, 255, 255, 0.14);   /* hält die Pill auch auf dunklen Flächen lesbar */
+  color: #fff;
+  font: 600 12.5px/1.2 var(--font-body);
+  letter-spacing: .01em;
+  pointer-events: none;                           /* Klick geht an die Box */
+}
+
+/* ---------- Kritzeleien (Hintergrund, nicht klickbar) ---------- */
+.doodles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.doodle { position: absolute; fill: none; stroke: var(--doodle); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.doodle .fill { fill: var(--doodle); stroke: none; }
+/* Die Kritzeleien sitzen in den Spaltenzwischenräumen (25 %, 50 %, 75 %) und unten im freien Bereich */
+.d-wave   { width: 150px; top: 10%;  left: calc(25% - 75px);  transform: rotate(90deg); }
+.d-loops  { width: 120px; top: 42%;  left: calc(50% - 60px);  transform: rotate(90deg); }
+.d-dots   { width: 56px;  top: 20%;  left: calc(75% - 28px); }
+.d-hatch  { width: 50px;  top: 66%;  left: calc(25% - 25px); }
+.d-dots2  { width: 50px;  top: 12%;  left: calc(50% - 25px); }
+.d-star   { width: 30px;  top: 70%;  left: calc(75% - 15px); }
+.d-wave2  { width: 150px; top: calc(100% - 46px); left: 4%;  transform: rotate(3deg); }
+.d-hatch2 { width: 50px;  top: calc(100% - 40px); left: 52%; transform: rotate(-8deg); }
+@media (max-width: 1000px) { .d-wave, .d-dots, .d-hatch, .d-star { display: none; } }
+
+/* ---------- Hinweis unten ---------- */
+.wip { margin-top: auto; padding-top: 40px; font: 700 14px/1.4 var(--font-display); color: var(--ink-soft); }
+
+/* ---------- Overview-Fenster (<dialog>) ---------- */
+.modal {
+  width: min(680px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--ink);
+  overflow: auto;
+  box-shadow: 0 30px 80px rgba(0,0,0,.35);
+}
+.modal::backdrop { background: rgba(20, 20, 20, .55); backdrop-filter: blur(2px); }
+.modal[open] { animation: modal-in .22s ease-out; }
+@keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+
+.modal-card { position: relative; }   /* füllt den Dialog komplett: Klicks daneben treffen nur den Backdrop */
+.modal-preview {
+  position: relative;
+  min-height: 160px;
+  background-color: var(--c, #f1f1ec);
+}
+.modal-media { display: grid; place-items: center; }
+.modal-media img,
+.modal-media video { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; }
+.modal-preview.is-free { background: #f1f1ec; }
+.modal-preview .pill { top: 16px; left: 16px; }
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 50%;
+  background: var(--side-bg);
+  color: #fff;
+  font: 400 26px/1 var(--font-body);
+  cursor: pointer;
+}
+.modal-close:hover { background: #000; }
+.modal-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px var(--side-bg); }
+.modal-body { padding: 22px 26px 28px; display: grid; gap: 14px; }
+.modal-body h2 { font: 700 28px/1.15 var(--font-display); }
+.modal-desc { color: var(--ink-soft); font-size: 16px; line-height: 1.55; }
+.modal-sub { font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5d7060; }
+.modal-details { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; margin: 0; padding: 14px 16px; border: 1.5px dashed var(--line); border-radius: 12px; font-size: 15px; }
+.modal-details dt { color: #5d7060; font-weight: 600; }
+.modal-details dd { margin: 0; color: var(--ink-soft); }
+.modal-notes { min-height: 84px; padding: 14px 16px; border: 1.5px dashed var(--line); border-radius: 12px; color: #6b736b; font-style: italic; }
+html.modal-open { overflow: hidden; }
+
+/* ---------- Nicht klickbare Menüpunkte (Seiten noch nicht fertig) ---------- */
 .is-disabled { cursor: default; }
 .nav a.is-disabled:hover { background: none; color: var(--side-soft); }
 .nav a.is-disabled[aria-current="page"]:hover { color: #fff; }
 .legal.is-disabled:hover { color: var(--side-soft); }
-.count { font-size: 14px; color: var(--ink-soft); }
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 12px;
-  background: var(--green-100);
-  color: var(--green-900);
-  font-size: 12px;
-  font-weight: 700;
-}
-.badge .icon { width: 14px; height: 14px; }
-.badge--dark { background: var(--green); color: #fff; }
-
-/* Angepinntes Projekt */
-.pin {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  margin-bottom: var(--gap);
-  background: #fff;
-  border: 2px solid var(--green);
-}
-.pin-visual { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 20px; background: #c9dbc9; }
-.phone { width: 64px; height: 124px; border: 2px solid var(--green); border-radius: 12px; background: #f3f6f2; }
-.phone--low { margin-top: 22px; }
-.pin-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 18px 20px; }
-.pin-body h2 { font: 700 24px/1.2 var(--font-display); }
-.pin-body p { font-size: 15px; color: var(--ink-soft); }
-.cta {
-  padding: 4px 0;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--green);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-/* Feed (Tumblr-artig, dicht) */
-.feed { column-count: 3; column-gap: var(--gap); }
-.tile {
-  position: relative;
-  break-inside: avoid;
-  margin: 0 0 var(--gap);
-  background: #fff;
-  border: 1px solid var(--line);
-}
-.tile[hidden] { display: none; }
-.ph { height: var(--h, 100px); background: var(--c, #e3eae2); }
-.tile-body { padding: 10px 12px 12px; }
-.tile-body h3 { margin: 4px 0 2px; font-size: 15px; font-weight: 700; }
-.tile-tags { font-size: 12px; color: var(--green); }
-.stretch { text-decoration: none; }
-.stretch::after { content: ""; position: absolute; inset: 0; }
-.stretch:hover { text-decoration: underline; }
-.stretch:focus-visible { outline: none; }
-.tile:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-.tile--note { padding: 14px; border: 1.5px dashed var(--green); background: #fdfdfb; }
-.note-text { margin-bottom: 10px; font: 17px/1.45 var(--font-voice); }
 
 /* ---------- Handy / schmale Fenster ---------- */
-@media (max-width: 1100px) { .feed { column-count: 2; } }
-
 @media (max-width: 820px) {
   .layout { flex-direction: column; align-items: stretch; }
   .sidebar { position: static; width: auto; height: auto; margin: 0 10px 10px; justify-content: flex-start; gap: 14px; }
   .photo { height: 180px; }
   .side-name { display: none; }
-  .content { padding: 8px 14px 40px; }
-  .pin { grid-template-columns: 1fr; }
+  .content { padding: 18px 14px 28px; min-height: 0; }
+  .d-loops, .d-dots2 { display: none; }
 }
-
-@media (max-width: 520px) { .feed { column-count: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .af-closed { animation: none; opacity: 0; }
+  .af-open { animation: none; opacity: 1; transform: none; }
+  .box, .box:hover { transition: none; transform: none; }
+  .modal[open] { animation: none; }
 }
 </style>
 </head>
@@ -500,9 +604,105 @@ a { color: inherit; }
 
     <!-- ============ INHALT ============ -->
     <main class="content" id="inhalt" tabindex="-1">
-      <h1 class="wip" data-i18n="wip">work in progress – brauche nur noch einen kurzen moment :)</h1>
-      <p id="count" role="status" hidden></p>
+      <h1 class="sr-only" data-i18n="h1">Feed</h1>
+      <p id="count" class="sr-only" role="status" aria-live="polite"></p>
+
+      <div class="feed-wrap">
+      <!-- Kritzeleien: reine Dekoration, liegen hinter den Boxen -->
+      <div class="doodles" aria-hidden="true">
+        <svg class="doodle d-wave" viewBox="0 0 170 40"><path d="M3 22 C 20 4, 36 40, 54 22 S 88 6, 106 22 S 140 38, 167 14"/></svg>
+        <svg class="doodle d-loops" viewBox="0 0 120 50"><path d="M4 38 C 14 8, 34 8, 30 28 C 27 44, 10 34, 22 20 C 36 4, 56 10, 52 30 C 49 46, 34 36, 46 22 C 60 8, 84 14, 78 32 C 75 44, 62 36, 74 24 C 86 12, 104 16, 116 8"/></svg>
+        <svg class="doodle d-dots" viewBox="0 0 64 56"><circle class="fill" cx="8" cy="10" r="3"/><circle class="fill" cx="26" cy="6" r="2"/><circle class="fill" cx="44" cy="14" r="3.5"/><circle class="fill" cx="16" cy="30" r="2.5"/><circle class="fill" cx="36" cy="34" r="3"/><circle class="fill" cx="54" cy="40" r="2"/><circle class="fill" cx="24" cy="50" r="2"/></svg>
+        <svg class="doodle d-hatch" viewBox="0 0 56 56"><path d="M8 48 L28 8 M18 50 L38 10 M28 52 L48 12 M38 52 L52 24"/></svg>
+        <svg class="doodle d-wave2" viewBox="0 0 150 40"><path d="M3 20 C 16 6, 30 34, 46 20 S 76 8, 92 22 S 124 34, 147 12"/></svg>
+        <svg class="doodle d-dots2" viewBox="0 0 54 48"><circle class="fill" cx="6" cy="8" r="2.5"/><circle class="fill" cx="22" cy="14" r="3.5"/><circle class="fill" cx="40" cy="6" r="2"/><circle class="fill" cx="12" cy="30" r="2"/><circle class="fill" cx="32" cy="34" r="3"/><circle class="fill" cx="48" cy="26" r="2.5"/></svg>
+        <svg class="doodle d-star" viewBox="0 0 34 34"><path d="M17 4 V30 M5 10 L29 24 M29 10 L5 24"/></svg>
+        <svg class="doodle d-hatch2" viewBox="0 0 50 30"><path d="M4 26 L14 4 M14 28 L24 6 M24 28 L34 8 M34 28 L44 10"/></svg>
+      </div>
+
+        <!-- ===== FEED: Testboxen. Neue Box = neuer <button class="box"> =====
+             data-tags  : genau ein Hashtag (uxui, print, 3dgrafik, skizzen, acryl)
+             --r        : Seitenverhältnis (z. B. 4 / 5 hochformatig, 1 / 1 quadratisch, 4 / 3 querformatig)
+             --c        : Flächenfarbe (später durch background-image mit echtem Bild ersetzen)
+             class box--dark bei dunkler Fläche (hellere Schraffur) -->
+        <section class="feed" id="feed" aria-label="Feed" data-i18n-aria="h1">
+
+          <!-- ===== Medien liegen im Ordner feed/ neben dieser Datei =====
+               Aufbau einer Box:
+               data-tags  : genau ein Hashtag (uxui, print, socialmedia, journal)
+               data-title : Titel im Overview-Fenster
+               --c        : Farbe, solange das Bild noch lädt (bzw. fehlt)
+               box--media : Box passt sich dem Seitenverhältnis des Mediums an
+               box--free  : freigestellt, ohne Fläche/Rahmen/Schatten (Punktraster scheint durch) -->
+
+          <!-- 1) Video im Ping-Pong-Loop (vorwärts, dann rückwärts – siehe script.js) -->
+          <button class="box box--media" type="button" data-n="1" data-tags="uxui" data-title="sameSpot" style="--c:#2f5435" aria-haspopup="dialog">
+            <video class="pingpong" src="feed/samespot-loop.mp4" muted playsinline autoplay preload="auto" disablepictureinpicture></video>
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <!-- 2) Bildkarte -->
+          <button class="box box--media" type="button" data-n="2" data-tags="uxui" data-title="Kino Grimm" style="--c:#1b1b1b" aria-haspopup="dialog">
+            <img src="feed/kinogrimm.jpg" alt="" loading="lazy">
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <!-- 3) Freigestelltes PNG, ohne Box -->
+          <button class="box box--media box--free" type="button" data-n="3" data-tags="journal" data-title="Think outside" aria-haspopup="dialog">
+            <img src="feed/thinkoutside.png" alt="" loading="lazy">
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <!-- 4) Bildkarte -->
+          <button class="box box--media" type="button" data-n="4" data-tags="socialmedia" data-title="Bergedorfer Tierhilfe" style="--c:#e3eae2" aria-haspopup="dialog">
+            <img src="feed/bergedorfertierhilfe.jpg" alt="" loading="lazy">
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <!-- 5) Flyer: klappt sanft auf und zu (zwei freigestellte PNGs übereinander) -->
+          <button class="box box--media box--free" type="button" data-n="5" data-tags="print" data-title="Arch &amp; Barre" aria-haspopup="dialog">
+            <span class="fold-stack">
+              <img class="af-closed" src="feed/archandbarre_2.png" alt="">
+              <img class="af-open" data-modal src="feed/archandbarre_1.png" alt="">
+            </span>
+            <span class="pill tile-tags"></span>
+          </button>
+
+          <!-- 6) Bildkarte -->
+          <button class="box box--media" type="button" data-n="6" data-tags="socialmedia" data-title="UX Receipt" style="--c:#d9dcd3" aria-haspopup="dialog">
+            <img src="feed/uxreceipt.jpg" alt="" loading="lazy">
+            <span class="pill tile-tags"></span>
+          </button>
+
+        </section>
+      </div>
+
+      <p class="wip" data-i18n="wip">work in progress – brauche nur noch einen kurzen moment :)</p>
     </main>
+
+    <!-- ============ OVERVIEW-FENSTER ============
+         Natives <dialog>: ESC, Fokus-Falle und Backdrop kommen vom Browser. -->
+    <dialog class="modal" id="modal" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <div class="modal-preview" id="modalPreview">
+          <div class="modal-media" id="modalMedia"></div>
+          <span class="pill" id="modalTag"></span>
+          <button class="modal-close" id="modalClose" type="button" aria-label="Schließen" data-i18n-aria="modal_close"><span aria-hidden="true">×</span></button>
+        </div>
+        <div class="modal-body">
+          <h2 id="modalTitle"></h2>
+          <p class="modal-desc" data-i18n="modal_desc">Hier steht später ein kurzer Beschreibungstext.</p>
+          <p class="modal-sub" data-i18n="modal_details">Details</p>
+          <dl class="modal-details">
+            <dt data-i18n="modal_role">Rolle</dt><dd data-i18n="modal_ph">Platzhalter</dd>
+            <dt data-i18n="modal_period">Zeitraum</dt><dd data-i18n="modal_ph">Platzhalter</dd>
+            <dt data-i18n="modal_tools">Werkzeuge</dt><dd data-i18n="modal_ph">Platzhalter</dd>
+          </dl>
+          <p class="modal-sub" data-i18n="modal_notes_h">Notizen</p>
+          <div class="modal-notes" data-i18n="modal_notes">Platz für Notizen, Prozess-Schritte, Links …</div>
+        </div>
+      </div>
+    </dialog>
   </div>
 
   <script>
@@ -515,6 +715,12 @@ a { color: inherit; }
   /* ---------- Texte (Deutsch / Englisch) ---------- */
   var TEXT = {
     de: {
+      h1: "Feed",
+      modal_close: "Schließen",
+      modal_desc: "Hier steht später ein kurzer Beschreibungstext: worum es in dem Projekt ging, welche Rolle du hattest und was am Ende dabei herauskam.",
+      modal_details: "Details", modal_role: "Rolle", modal_period: "Zeitraum", modal_tools: "Werkzeuge", modal_ph: "Platzhalter",
+      modal_notes_h: "Notizen", modal_notes: "Platz für Notizen, Prozess-Schritte, Links …",
+      box_label: "{title}, {tag} – Details öffnen",
       wip: "work in progress – brauche nur noch einen kurzen moment :)",
       skip: "Zum Inhalt springen",
       side_label: "Seitenleiste",
@@ -526,7 +732,6 @@ a { color: inherit; }
       cv: "Bis hierher", contact: "Sag hi",
       filter: "Filtern", reset: "zurücksetzen",
       legal: "Impressum & Datenschutz",
-      h1: "Arbeiten",
       badge_pinned: "Angepinnt", badge_case: "Case Study",
       pin_desc: "Social-Connection-App im Gewand einer Stadtentdeckung: Research, Prototyp und Usability-Tests.",
       pin_cta: "Case Study ansehen →",
@@ -539,6 +744,12 @@ a { color: inherit; }
       lang_switch: "Switch to English"
     },
     en: {
+      h1: "Feed",
+      modal_close: "Close",
+      modal_desc: "A short description goes here later: what the project was about, what your role was and what came out of it.",
+      modal_details: "Details", modal_role: "Role", modal_period: "Period", modal_tools: "Tools", modal_ph: "Placeholder",
+      modal_notes_h: "Notes", modal_notes: "Space for notes, process steps, links …",
+      box_label: "{title}, {tag} – open details",
       wip: "work in progress – I just need a quick moment :)",
       skip: "Skip to content",
       side_label: "Sidebar",
@@ -550,7 +761,6 @@ a { color: inherit; }
       cv: "So far", contact: "Say hi",
       filter: "Filter", reset: "reset",
       legal: "Imprint & Privacy",
-      h1: "My work",
       badge_pinned: "Pinned", badge_case: "Case study",
       pin_desc: "A social connection app disguised as a city discovery app: research, prototype and usability tests.",
       pin_cta: "View case study →",
@@ -566,11 +776,10 @@ a { color: inherit; }
 
   /* ---------- Hashtags (id muss zu data-tags im HTML passen) ---------- */
   var TAGS = [
-    { id: "uxui",     de: "#uxui",         en: "#uxui" },
-    { id: "3dgrafik", de: "#3dgrafik",     en: "#3d-graphics" },
-    { id: "print",    de: "#print",        en: "#print" },
-    { id: "skizzen",  de: "#skizzen",      en: "#sketches" },
-    { id: "acryl",    de: "#acrylmalerei", en: "#acrylic" }
+    { id: "uxui",        de: "#uxui",        en: "#uxui" },
+    { id: "print",       de: "#print",       en: "#print" },
+    { id: "socialmedia", de: "#socialmedia", en: "#socialmedia" },
+    { id: "journal",     de: "#journal",     en: "#journal" }
   ];
 
   /* ---------- Hilfsfunktionen ---------- */
@@ -627,15 +836,16 @@ a { color: inherit; }
   }
 
   function renderTileTags() {
-    $$(".tile").forEach(function (tile) {
+    $$(".box").forEach(function (tile) {
       var ids = (tile.getAttribute("data-tags") || "").split(" ").filter(Boolean);
       var p = $(".tile-tags", tile);
       if (p) { p.textContent = ids.map(tagLabel).join(" "); }
+      tile.setAttribute("aria-label", t("box_label").replace("{title}", tile.getAttribute("data-title")).replace("{tag}", ids.map(tagLabel).join(" ")));
     });
   }
 
   function applyFilter() {
-    var tiles = $$(".tile");
+    var tiles = $$(".box");
     var shown = 0;
     tiles.forEach(function (tile) {
       var ids = (tile.getAttribute("data-tags") || "").split(" ");
@@ -688,6 +898,108 @@ a { color: inherit; }
     applyFilter();
     var first = $(".chip");
     if (first) { first.focus(); }
+  });
+
+
+  /* ---------- Medien: fehlende Dateien, Flyer-Größe, Ping-Pong-Video ---------- */
+
+  // Fehlt eine Datei im Ordner feed/, bleibt die Box als ruhige Platzhalterfläche stehen
+  $$(".box img, .box video").forEach(function (el) {
+    el.addEventListener("error", function () { el.closest(".box").classList.add("is-missing"); });
+  });
+
+  // Flyer: eingeklappte Version im selben Maßstab wie die aufgeklappte darstellen
+  (function () {
+    var closed = $(".af-closed"), open = $(".af-open");
+    if (!closed || !open) { return; }
+    function fit() {
+      if (closed.naturalWidth && open.naturalWidth) {
+        closed.style.width = (closed.naturalWidth / open.naturalWidth * 100) + "%";
+      }
+    }
+    closed.addEventListener("load", fit);
+    open.addEventListener("load", fit);
+    fit();
+  })();
+
+  // Ping-Pong: normal abspielen bis zum Ende, dann per requestAnimationFrame rückwärts bis 0, dann wieder vorwärts
+  function pingPong(v) {
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var raf = 0, last = 0, pos = 0, reversing = false, visible = true;
+
+    function backwards(ts) {
+      if (!reversing) { return; }
+      if (!last) { last = ts; }
+      pos = Math.max(0, pos - (ts - last) / 1000);   // Echtzeit rückwärts zählen
+      last = ts;
+      if (!v.seeking) { v.currentTime = pos; }        // nicht stapeln, solange noch gesprungen wird
+      if (pos <= 0) { reversing = false; last = 0; v.currentTime = 0; v.play(); return; }
+      raf = requestAnimationFrame(backwards);
+    }
+    v.addEventListener("ended", function () {
+      if (reduce) { return; }
+      reversing = true; last = 0; pos = v.duration;
+      raf = requestAnimationFrame(backwards);
+    });
+    if (reduce) { v.removeAttribute("autoplay"); v.pause(); return; }
+
+    // außerhalb des Bildschirms pausieren (spart Akku)
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (!visible) { v.pause(); cancelAnimationFrame(raf); }
+        else if (reversing) { last = 0; raf = requestAnimationFrame(backwards); }
+        else { v.play().catch(function () {}); }
+      }).observe(v);
+    }
+  }
+  $$("video.pingpong").forEach(pingPong);
+
+  /* ---------- Overview-Fenster ---------- */
+  var modal = $("#modal");
+  var opener = null;   // Box, die das Fenster geöffnet hat (Fokus geht beim Schließen dorthin zurück)
+
+  function openModal(box) {
+    opener = box;
+    var ids = (box.getAttribute("data-tags") || "").split(" ").filter(Boolean);
+    $("#modalTag").textContent = ids.map(tagLabel).join(" ");
+    $("#modalTitle").textContent = box.getAttribute("data-title");
+
+    // Medium in die Vorschau übernehmen: Video (stumm, Loop), sonst das Bild mit data-modal bzw. das erste Bild
+    var media = $("#modalMedia");
+    media.innerHTML = "";
+    var video = $("video", box);
+    var image = $("img[data-modal]", box) || $("img", box);
+    if (video) {
+      var v = document.createElement("video");
+      v.src = video.getAttribute("src");
+      v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      media.appendChild(v);
+      var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); }
+    } else if (image) {
+      var im = document.createElement("img");
+      im.src = image.getAttribute("src");
+      im.alt = box.getAttribute("data-title");
+      media.appendChild(im);
+    }
+    $("#modalPreview").classList.toggle("is-free", box.classList.contains("box--free"));
+    $("#modalPreview").style.setProperty("--c", box.classList.contains("box--free") ? "#f1f1ec" : box.style.getPropertyValue("--c"));
+    document.documentElement.classList.add("modal-open");
+    modal.showModal();
+  }
+
+  $("#feed").addEventListener("click", function (e) {
+    var box = e.target.closest(".box");
+    if (box) { openModal(box); }
+  });
+  $("#modalClose").addEventListener("click", function () { modal.close(); });
+  // Klick auf den Backdrop: trifft direkt das <dialog> (der Inhalt liegt in .modal-card)
+  modal.addEventListener("click", function (e) { if (e.target === modal) { modal.close(); } });
+  // greift bei X, ESC und Backdrop gleichermaßen
+  modal.addEventListener("close", function () {
+    document.documentElement.classList.remove("modal-open");
+    $("#modalMedia").innerHTML = "";   // stoppt ein evtl. laufendes Video
+    if (opener) { opener.focus(); }
   });
 
   /* ---------- Sprache umschalten ---------- */
