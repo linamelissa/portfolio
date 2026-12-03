@@ -158,7 +158,8 @@ a { color: inherit; }
 
 /* Körnung über der ganzen Leiste */
 .sidebar::before,
-.mbar::before {
+.mbar::before,
+.m-menu::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -366,10 +367,15 @@ a { color: inherit; }
 .feed {
   position: relative;
   z-index: 1;                       /* Boxen liegen über den Kritzeleien */
-  column-count: 4;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1px;              /* feine Zeilen: script.js setzt für jede Box die passende Anzahl (span) */
+  grid-auto-flow: dense;            /* füllt Lücken von oben her auf -> kein leerer Raum am Spaltenanfang */
   column-gap: var(--feed-gap);
+  row-gap: 0;
+  align-items: start;
 }
-@media (max-width: 1000px) { .feed { column-count: 2; } }
+@media (max-width: 1000px) { .feed { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- Eine Box (Testbox) ---------- */
 /*  Jede Box ist ein <button>, damit sie per Tastatur erreichbar ist.
@@ -379,7 +385,8 @@ a { color: inherit; }
   position: relative;
   display: block;
   width: 100%;
-  margin: 0 0 var(--feed-gap);
+  margin: 0;                 /* Abstand nach unten steckt im span (script.js) */
+  align-self: start;
   padding: 0;
   border: 0;
   border-radius: var(--box-radius);
@@ -390,7 +397,6 @@ a { color: inherit; }
     linear-gradient(150deg, rgba(255,255,255,.22), rgba(0,0,0,.05)),
     repeating-linear-gradient(45deg, transparent 0 9px, var(--hatch, rgba(0,0,0,.035)) 9px 10px);
   overflow: hidden;
-  break-inside: avoid;
   cursor: default;           /* Boxen sind vorerst nicht klickbar */
   box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 18px rgba(0,0,0,.07);
   transition: transform .2s ease, box-shadow .2s ease;
@@ -579,7 +585,10 @@ html.modal-open { overflow: hidden; }
   .m-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
   /* aufklappbares Menü: legt sich unter den Header */
-  .m-menu { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; padding: 6px 12px 16px; background: var(--side-bg); border-radius: 0 0 20px 20px; box-shadow: 0 14px 24px rgba(0,0,0,.25); }
+  /* Das Menü liegt als EINE Fläche hinter dem Header (beginnt ganz oben), mit eigener Körnung -> keine Naht */
+  .m-menu { position: absolute; left: 0; right: 0; top: 0; z-index: 0; padding: 66px 12px 16px; background: var(--side-bg); border-radius: 0 0 20px 20px; box-shadow: 0 14px 24px rgba(0,0,0,.25); }
+  .m-menu > * { position: relative; z-index: 1; }
+  .mbar > .mbar-row { z-index: 3; }
   .m-menu[hidden] { display: none; }
   .m-menu a { min-height: 44px; font-size: 15px; }
   .m-menu .legal { display: inline-block; margin: 10px 0 0 10px; font-size: 12px; }
@@ -1266,6 +1275,29 @@ html.modal-open { overflow: hidden; }
     });
     $$("video[loop]").forEach(function (v) { if (!reduceMotion) { vio.observe(v); } else { v.pause(); } });
   }
+
+  /* ---------- Masonry-Raster: jede Box bekommt so viele 1-px-Zeilen, wie sie hoch ist ---------- */
+  // Die Boxen bleiben an ihrem Platz im HTML (Videos und Animationen laufen ungestört weiter);
+  // nur ihre Zeilenhöhe im CSS-Grid wird gesetzt. Ändert sich eine Box (Bild geladen, Fenster gedreht,
+  // Filter an/aus), misst der ResizeObserver neu.
+  (function () {
+    var feed = $("#feed");
+    function setSpan(box) {
+      var gap = parseFloat(getComputedStyle(feed).columnGap) || 0;   // gleicher Abstand wie zwischen den Spalten
+      box.style.gridRowEnd = "span " + Math.max(1, Math.ceil(box.offsetHeight + gap));
+    }
+    var boxes = $$(".box", feed);
+    if ("ResizeObserver" in window) {
+      var ro = new ResizeObserver(function (entries) { entries.forEach(function (en) { setSpan(en.target); }); });
+      boxes.forEach(function (b) { ro.observe(b); });
+    } else {
+      var all = function () { boxes.forEach(setSpan); };
+      window.addEventListener("resize", all);
+      window.addEventListener("load", all);
+      $$("img, video", feed).forEach(function (m) { m.addEventListener("load", all); m.addEventListener("loadedmetadata", all); });
+    }
+    boxes.forEach(setSpan);
+  })();
 
   /* ---------- Overview-Fenster ---------- */
   var modal = $("#modal");
