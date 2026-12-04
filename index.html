@@ -225,7 +225,6 @@ a { color: inherit; }
 
 .intro { flex: none; font-size: 13.5px; line-height: 1.45; color: var(--side-soft); text-wrap: pretty; }
 .intro strong { color: #fff; font-weight: 700; }
-.tagline { flex: none; margin-top: 8px; font-size: 12.5px; font-style: italic; line-height: 1.45; color: var(--side-soft); text-wrap: pretty; }
 
 /* Navigation */
 .nav { flex: none; }
@@ -409,6 +408,10 @@ a { color: inherit; }
 .box--media { aspect-ratio: auto; min-height: 90px; background-image: none; }   /* Höhe richtet sich nach dem Medium */
 .box--media img,
 .box--media video { display: block; width: 100%; height: auto; }
+/* nie einen Play-Button über den Videos zeigen (iOS/Chrome blenden ihn sonst bei blockiertem Autoplay ein) */
+video::-webkit-media-controls, video::-webkit-media-controls-start-playback-button,
+video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
+video { pointer-events: none; }
 .box.is-missing { aspect-ratio: 4 / 5; }                                        /* Datei fehlt: ruhige Platzhalterfläche */
 .box.is-missing img, .box.is-missing video { display: none; }
 
@@ -463,12 +466,17 @@ a { color: inherit; }
   color: #fff;
   font: 600 12.5px/1.2 var(--font-body);
   letter-spacing: .01em;
-  pointer-events: none;                           /* Klick geht an die Box */
+  pointer-events: none;                           /* Pill im Overview-Fenster ist reine Anzeige */
 }
+/* Pill in den Boxen = Shortcut: Tippen filtert nach diesem Hashtag */
+button.pill { pointer-events: auto; cursor: pointer; -webkit-appearance: none; appearance: none; }
+button.pill:hover { background: #000; }
+button.pill:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--side-bg), 0 0 0 4px #fff; }
+button.pill::after { content: ""; position: absolute; inset: -6px; }   /* größere Tippfläche, ohne dass die Pill wächst */
 
 /* ---------- Kritzeleien (Hintergrund, nicht klickbar) ---------- */
 .doodles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.doodle { position: absolute; fill: none; stroke: var(--doodle); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+.doodle { translate: 0 var(--py, 0px); position: absolute; fill: none; stroke: var(--doodle); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
 .doodle .fill { fill: var(--doodle); stroke: none; }
 /* Die Kritzeleien sitzen in den Spaltenzwischenräumen (25 %, 50 %, 75 %) und unten im freien Bereich */
 .d-wave   { width: 150px; top: 10%;  left: calc(25% - 75px);  transform: rotate(90deg); }
@@ -538,6 +546,26 @@ a { color: inherit; }
 .modal-notes { min-height: 84px; padding: 14px 16px; border: 1.5px dashed var(--line); border-radius: 12px; color: #6b736b; font-style: italic; }
 html.modal-open { overflow: hidden; }
 
+/* ---------- Overview: Serien zum Durchwischen (Scroll-Snap) + Punkte ---------- */
+.modal-media.is-series { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; gap: 0; }
+.modal-media.is-series::-webkit-scrollbar { display: none; }
+.modal-media.is-series img { flex: 0 0 100%; scroll-snap-align: start; }
+.modal-media.is-series:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.modal-dots { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(24,24,24,.72); }
+.modal-dots[hidden] { display: none; }
+.modal-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.45); cursor: pointer; position: relative; }
+.modal-dots button::after { content: ""; position: absolute; inset: -8px; }
+.modal-dots button[aria-current="true"] { background: #fff; }
+
+/* ---------- Overview als Bottom Sheet (Handy) ---------- */
+.sheet-grip { display: none; }
+@media (max-width: 900px) {
+  .modal { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 22px 22px 0 0; max-height: 90dvh; overscroll-behavior: contain; }
+  .modal[open] { animation: sheet-in .3s cubic-bezier(.2, .8, .2, 1); }
+  .sheet-grip { display: block; position: absolute; top: 8px; left: 50%; z-index: 3; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgba(255,255,255,.85); box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+}
+@keyframes sheet-in { from { transform: translateY(100%); } }
+
 /* ---------- Nicht klickbare Menüpunkte (Seiten noch nicht fertig) ---------- */
 .is-disabled { cursor: default; }
 .nav a.is-disabled:hover { background: none; color: var(--side-soft); }
@@ -547,7 +575,7 @@ html.modal-open { overflow: hidden; }
 /* =========================================================
    MOBILE (unter 900 px): kompakter Header, Filterleiste, 2 Spalten
    ========================================================= */
-.mbar, .mfilter { display: none; }          /* auf dem Desktop nicht sichtbar */
+.mbar, .mfilter, .mbar-spacer { display: none; }          /* auf dem Desktop nicht sichtbar */
 
 @media (max-width: 900px) {
   :root { --feed-gap: 10px; --box-radius: 14px; }
@@ -560,8 +588,8 @@ html.modal-open { overflow: hidden; }
   /* --- Header: dunkel, klebt oben, unten abgerundet --- */
   .mbar {
     display: block;
-    position: sticky;
-    top: 0;
+    position: fixed;                 /* bleibt oben; der Spacer darunter hält den Platz frei, damit nichts springt */
+    top: 0; left: 0; right: 0;
     z-index: 60;
     background: var(--side-bg);
     color: var(--side-ink);
@@ -570,7 +598,16 @@ html.modal-open { overflow: hidden; }
   }
   .mbar > * { position: relative; z-index: 1; }
   .mbar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .mbar-row { display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 8px 12px; }
+  .mbar-row { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 12px 4px; }
+  .mbar-spacer { display: block; height: var(--mbar-h, 100px); }
+  /* Zusammenziehen beim Scrollen: Rolle blendet aus, Avatar und Zeile werden kleiner */
+  .m-role { max-height: 60px; overflow: hidden; transition: max-height .25s ease, opacity .2s ease, padding .25s ease; }
+  .m-avatar, .mbar-row { transition: width .25s ease, height .25s ease, min-height .25s ease; }
+  .mbar.is-compact .m-role { max-height: 0; opacity: 0; padding-bottom: 0; }
+  .mbar.is-compact .mbar-row { min-height: 48px; }
+  .mbar.is-compact .m-avatar { width: 32px; height: 32px; }
+  .m-role { margin: 0; padding: 0 14px 11px; font-size: 11.5px; line-height: 1.35; color: var(--side-soft); }
+  .m-role strong { color: #fff; font-weight: 700; }
   .m-avatar { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #3a3a3a; color: #fff; font: 700 13px var(--font-body); }
   .m-avatar::after { content: "LA"; position: absolute; inset: 0; display: grid; place-items: center; z-index: 0; }
   .m-avatar img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-filter); }
@@ -585,10 +622,9 @@ html.modal-open { overflow: hidden; }
   .m-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
   /* aufklappbares Menü: legt sich unter den Header */
-  /* Das Menü liegt als EINE Fläche hinter dem Header (beginnt ganz oben), mit eigener Körnung -> keine Naht */
-  .m-menu { position: absolute; left: 0; right: 0; top: 0; z-index: 0; padding: 66px 12px 16px; background: var(--side-bg); border-radius: 0 0 20px 20px; box-shadow: 0 14px 24px rgba(0,0,0,.25); }
+  /* Menü: eigene abgerundete Fläche unter dem Header, gleiche Farbe und Körnung (top setzt script.js) */
+  .m-menu { position: absolute; left: 8px; right: 8px; top: 100%; z-index: 5; padding: 8px 12px 16px; background: var(--side-bg); border-radius: 20px; box-shadow: 0 14px 24px rgba(0,0,0,.25); }
   .m-menu > * { position: relative; z-index: 1; }
-  .mbar > .mbar-row { z-index: 3; }
   .m-menu[hidden] { display: none; }
   .m-menu a { min-height: 44px; font-size: 15px; }
   .m-menu .legal { display: inline-block; margin: 10px 0 0 10px; font-size: 12px; }
@@ -636,6 +672,8 @@ html.modal-open { overflow: hidden; }
   .box { transition: none; }
   .scroller-img { animation: none; }
   .modal[open] { animation: none; }
+  .doodle { translate: none; }
+  .mbar *, .mbar { transition: none; }
 }
 </style>
 </head>
@@ -669,6 +707,8 @@ html.modal-open { overflow: hidden; }
         <span></span><span></span><span></span>
       </button>
     </div>
+    <!-- Rolle: unter dem Namen, klein und zweizeilig, damit der Header kompakt bleibt -->
+    <p class="m-role" data-i18n-html="intro"><strong>Mediengestalterin Digital &amp; Print</strong> &amp; B.A. <strong class="nw">UX-Design</strong> Studentin.</p>
     <!-- aufklappbares Menü (Seiten sind noch nicht fertig, daher nicht klickbar) -->
     <nav class="nav m-menu" id="mMenu" hidden aria-label="Hauptmenü" data-i18n-aria="nav_label">
       <ul>
@@ -680,6 +720,7 @@ html.modal-open { overflow: hidden; }
       <a class="legal is-disabled" aria-disabled="true" data-i18n="legal">Impressum &amp; Datenschutz</a>
     </nav>
   </header>
+  <div class="mbar-spacer" id="mbarSpacer" aria-hidden="true"></div>
 
   <!-- Hashtag-Filter für Mobile (gleiche Logik wie in der Seitenleiste, eine Reihe zum Wischen) -->
   <div class="mfilter" role="group" aria-label="Filtern" data-i18n-aria="filter">
@@ -700,7 +741,6 @@ html.modal-open { overflow: hidden; }
         <p class="name"><span class="name-first">Lina</span> <span class="name-last">Melissa Arndt</span></p>
         <div class="divider divider--inner" aria-hidden="true"></div>
         <p class="intro" data-i18n-html="intro"><strong>Mediengestalterin Digital &amp; Print</strong> &amp; B.A. <strong class="nw">UX-Design</strong> Studentin.</p>
-        <p class="tagline" data-i18n="tagline">Ich mag Gestaltung mit doppeltem Boden &amp; Details, die man erst auf den zweiten Blick entdeckt.</p>
       </div>
 
       <div class="divider" aria-hidden="true"></div>
@@ -744,16 +784,16 @@ html.modal-open { overflow: hidden; }
       <p id="count" class="sr-only" role="status" aria-live="polite"></p>
 
       <div class="feed-wrap">
-      <!-- Kritzeleien: reine Dekoration, liegen hinter den Boxen -->
+      <!-- Kritzeleien: reine Dekoration, liegen hinter den Boxen. data-speed = Parallax-Stärke beim Scrollen (script.js) -->
       <div class="doodles" aria-hidden="true">
-        <svg class="doodle d-wave" viewBox="0 0 170 40"><path d="M3 22 C 20 4, 36 40, 54 22 S 88 6, 106 22 S 140 38, 167 14"/></svg>
-        <svg class="doodle d-loops" viewBox="0 0 120 50"><path d="M4 38 C 14 8, 34 8, 30 28 C 27 44, 10 34, 22 20 C 36 4, 56 10, 52 30 C 49 46, 34 36, 46 22 C 60 8, 84 14, 78 32 C 75 44, 62 36, 74 24 C 86 12, 104 16, 116 8"/></svg>
-        <svg class="doodle d-dots" viewBox="0 0 64 56"><circle class="fill" cx="8" cy="10" r="3"/><circle class="fill" cx="26" cy="6" r="2"/><circle class="fill" cx="44" cy="14" r="3.5"/><circle class="fill" cx="16" cy="30" r="2.5"/><circle class="fill" cx="36" cy="34" r="3"/><circle class="fill" cx="54" cy="40" r="2"/><circle class="fill" cx="24" cy="50" r="2"/></svg>
-        <svg class="doodle d-hatch" viewBox="0 0 56 56"><path d="M8 48 L28 8 M18 50 L38 10 M28 52 L48 12 M38 52 L52 24"/></svg>
-        <svg class="doodle d-wave2" viewBox="0 0 150 40"><path d="M3 20 C 16 6, 30 34, 46 20 S 76 8, 92 22 S 124 34, 147 12"/></svg>
-        <svg class="doodle d-dots2" viewBox="0 0 54 48"><circle class="fill" cx="6" cy="8" r="2.5"/><circle class="fill" cx="22" cy="14" r="3.5"/><circle class="fill" cx="40" cy="6" r="2"/><circle class="fill" cx="12" cy="30" r="2"/><circle class="fill" cx="32" cy="34" r="3"/><circle class="fill" cx="48" cy="26" r="2.5"/></svg>
-        <svg class="doodle d-star" viewBox="0 0 34 34"><path d="M17 4 V30 M5 10 L29 24 M29 10 L5 24"/></svg>
-        <svg class="doodle d-hatch2" viewBox="0 0 50 30"><path d="M4 26 L14 4 M14 28 L24 6 M24 28 L34 8 M34 28 L44 10"/></svg>
+        <svg class="doodle d-wave" data-speed="0.09" viewBox="0 0 170 40"><path d="M3 22 C 20 4, 36 40, 54 22 S 88 6, 106 22 S 140 38, 167 14"/></svg>
+        <svg class="doodle d-loops" data-speed="-0.07" viewBox="0 0 120 50"><path d="M4 38 C 14 8, 34 8, 30 28 C 27 44, 10 34, 22 20 C 36 4, 56 10, 52 30 C 49 46, 34 36, 46 22 C 60 8, 84 14, 78 32 C 75 44, 62 36, 74 24 C 86 12, 104 16, 116 8"/></svg>
+        <svg class="doodle d-dots" data-speed="0.12" viewBox="0 0 64 56"><circle class="fill" cx="8" cy="10" r="3"/><circle class="fill" cx="26" cy="6" r="2"/><circle class="fill" cx="44" cy="14" r="3.5"/><circle class="fill" cx="16" cy="30" r="2.5"/><circle class="fill" cx="36" cy="34" r="3"/><circle class="fill" cx="54" cy="40" r="2"/><circle class="fill" cx="24" cy="50" r="2"/></svg>
+        <svg class="doodle d-hatch" data-speed="-0.1" viewBox="0 0 56 56"><path d="M8 48 L28 8 M18 50 L38 10 M28 52 L48 12 M38 52 L52 24"/></svg>
+        <svg class="doodle d-wave2" data-speed="0.06" viewBox="0 0 150 40"><path d="M3 20 C 16 6, 30 34, 46 20 S 76 8, 92 22 S 124 34, 147 12"/></svg>
+        <svg class="doodle d-dots2" data-speed="0.08" viewBox="0 0 54 48"><circle class="fill" cx="6" cy="8" r="2.5"/><circle class="fill" cx="22" cy="14" r="3.5"/><circle class="fill" cx="40" cy="6" r="2"/><circle class="fill" cx="12" cy="30" r="2"/><circle class="fill" cx="32" cy="34" r="3"/><circle class="fill" cx="48" cy="26" r="2.5"/></svg>
+        <svg class="doodle d-star" data-speed="-0.12" viewBox="0 0 34 34"><path d="M17 4 V30 M5 10 L29 24 M29 10 L5 24"/></svg>
+        <svg class="doodle d-hatch2" data-speed="-0.08" viewBox="0 0 50 30"><path d="M4 26 L14 4 M14 28 L24 6 M24 28 L34 8 M34 28 L44 10"/></svg>
       </div>
 
         <!-- ===== FEED: Testboxen. Neue Box = neuer <button class="box"> =====
@@ -780,8 +820,8 @@ html.modal-open { overflow: hidden; }
                Video: muted + playsinline + autoplay + loop. -->
 
           <article class="box box--media" data-n="1" data-tags="uxui" data-title="sameSpot" style="--c:#2f5435">
-            <video class="pingpong" src="feed/samespot-loop.mp4" muted playsinline autoplay preload="metadata" disablepictureinpicture></video>
-            <span class="pill tile-tags"></span>
+            <video class="pingpong" src="feed/samespot-loop.mp4" muted playsinline autoplay preload="auto" disablepictureinpicture></video>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media box--slider" data-n="2" data-tags="logo" data-title="Zodiac Logos" style="--c:#e9e4f0">
@@ -794,28 +834,28 @@ html.modal-open { overflow: hidden; }
               <img src="feed/zodiac6.png" alt="" loading="lazy">
               <img src="feed/zodiac7.png" alt="" loading="lazy">
             </span></span>
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="3" data-tags="uxui" data-title="Kino Grimm" style="--c:#1b1b1b">
             <img src="feed/kinogrimm.jpg" alt="" loading="lazy">
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="4" data-tags="poster" data-title="Ergonomie-Poster" style="--c:#e3eae2">
             <img src="feed/ergonomieposter.png" alt="" loading="lazy">
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="5" data-tags="uxui" data-title="GreenSip" style="--c:#cfe3cf">
-            <video src="feed/greensip.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
-            <span class="pill tile-tags"></span>
+            <video src="feed/greensip.mp4" muted playsinline autoplay loop preload="auto" disablepictureinpicture></video>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media box--scroll" data-n="6" data-tags="uxui" data-title="pr.druck" style="--c:#e3eae2">
             <!-- Langes Layout: nur ein Drittel der Höhe sichtbar, das Bild gleitet hoch und runter (CSS @keyframes scroller) -->
             <span class="scroller" aria-hidden="true"><img class="scroller-img" src="feed/prdruck.png" alt="" loading="lazy"></span>
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media box--slider" data-n="7" data-tags="poster" data-title="Yungblud" style="--c:#1f1f1f">
@@ -824,17 +864,17 @@ html.modal-open { overflow: hidden; }
               <img src="feed/yungblood2.png" alt="" loading="lazy">
               <img src="feed/yungblood3.png" alt="" loading="lazy">
             </span></span>
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="8" data-tags="fotos" data-title="Venedig" style="--c:#d9dcd3">
             <img src="feed/venedig.png" alt="" loading="lazy">
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media box--free box--free" data-n="9" data-tags="journal" data-title="Think outside">
             <img src="feed/thinkoutside.png" alt="" loading="lazy">
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media box--slider" data-n="10" data-tags="zeichnungen" data-title="Zeichnungen 1" style="--c:#f1f0ea">
@@ -843,27 +883,27 @@ html.modal-open { overflow: hidden; }
               <img src="feed/z12.png" alt="" loading="lazy">
               <img src="feed/z13.png" alt="" loading="lazy">
             </span></span>
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="11" data-tags="animation" data-title="Schreibtisch" style="--c:#9fbfa2">
-            <video src="feed/schreibtisch.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
-            <span class="pill tile-tags"></span>
+            <video src="feed/schreibtisch.mp4" muted playsinline autoplay loop preload="auto" disablepictureinpicture></video>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="12" data-tags="socialmedia" data-title="Bergedorfer Tierhilfe" style="--c:#e3eae2">
             <img src="feed/bergedorfertierhilfe.jpg" alt="" loading="lazy">
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="13" data-tags="uxui" data-title="Memory Capsule" style="--c:#c9d6c8">
-            <video src="feed/memorycapsule.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
-            <span class="pill tile-tags"></span>
+            <video src="feed/memorycapsule.mp4" muted playsinline autoplay loop preload="auto" disablepictureinpicture></video>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="14" data-tags="fotos" data-title="Journalbuch" style="--c:#ecebe4">
             <img src="feed/journalbuch.png" alt="" loading="lazy">
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media box--free box--free" data-n="15" data-tags="print" data-title="Arch &amp; Barre">
@@ -871,7 +911,7 @@ html.modal-open { overflow: hidden; }
               <img class="af-closed" src="feed/archandbarre_2.png" alt="">
               <img class="af-open" data-modal src="feed/archandbarre_1.png" alt="">
             </span>
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media box--slider" data-n="16" data-tags="poster" data-title="Grundlagen PC" style="--c:#e9eae3">
@@ -879,22 +919,22 @@ html.modal-open { overflow: hidden; }
               <img src="feed/grundlagenpc1.png" alt="" loading="lazy">
               <img src="feed/grundlagenpc2.png" alt="" loading="lazy">
             </span></span>
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="17" data-tags="uxui" data-title="Tara Mandle" style="--c:#e9eae3">
             <img src="feed/taramandle.png" alt="" loading="lazy">
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="18" data-tags="fotos" data-title="Plentymarkets" style="--c:#dddcd4">
             <img src="feed/plentymarkets.png" alt="" loading="lazy">
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="19" data-tags="uxui" data-title="Zodiac" style="--c:#e9e4f0">
-            <video src="feed/zodiac.mp4" muted playsinline autoplay loop preload="metadata" disablepictureinpicture></video>
-            <span class="pill tile-tags"></span>
+            <video src="feed/zodiac.mp4" muted playsinline autoplay loop preload="auto" disablepictureinpicture></video>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media box--slider" data-n="20" data-tags="zeichnungen" data-title="Zeichnungen 2" style="--c:#f1f0ea">
@@ -903,12 +943,12 @@ html.modal-open { overflow: hidden; }
               <img src="feed/z22.png" alt="" loading="lazy">
               <img src="feed/z23.png" alt="" loading="lazy">
             </span></span>
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
 
           <article class="box box--media" data-n="21" data-tags="socialmedia" data-title="UX Receipt" style="--c:#d9dcd3">
             <img src="feed/uxreceipt.jpg" alt="" loading="lazy">
-            <span class="pill tile-tags"></span>
+            <button class="pill tile-tags" type="button"></button>
           </article>
         </section>
       </div>
@@ -920,8 +960,10 @@ html.modal-open { overflow: hidden; }
          Natives <dialog>: ESC, Fokus-Falle und Backdrop kommen vom Browser. -->
     <dialog class="modal" id="modal" aria-labelledby="modalTitle">
       <div class="modal-card">
+        <span class="sheet-grip" aria-hidden="true"></span>
         <div class="modal-preview" id="modalPreview">
           <div class="modal-media" id="modalMedia"></div>
+          <div class="modal-dots" id="modalDots" hidden></div>
           <span class="pill" id="modalTag"></span>
           <button class="modal-close" id="modalClose" type="button" aria-label="Schließen" data-i18n-aria="modal_close"><span aria-hidden="true">×</span></button>
         </div>
@@ -959,12 +1001,12 @@ html.modal-open { overflow: hidden; }
       box_label: "{title}, {tag}",
       wip: "work in progress – brauche nur noch einen kurzen moment :)",
       menu: "Menü",
+      pill_filter: "Nach {tag} filtern", series: "Bilderserie", slide_n: "Bild {n}",
       skip: "Zum Inhalt springen",
       side_label: "Seitenleiste",
       nav_label: "Hauptmenü",
       photo_alt: "Porträt von Lina Melissa Arndt",
       intro: "<strong>Mediengestalterin Digital &amp; Print</strong> &amp; B.A. <strong class='nw'>UX-Design</strong> Studentin.",
-      tagline: "Ich mag Gestaltung mit doppeltem Boden & Details, die man erst auf den zweiten Blick entdeckt.",
       feed: "Feed", about: "Das bin ich",
       cv: "Bis hierher", contact: "Sag hi",
       filter: "Filtern", reset: "zurücksetzen",
@@ -989,12 +1031,12 @@ html.modal-open { overflow: hidden; }
       box_label: "{title}, {tag}",
       wip: "work in progress – I just need a quick moment :)",
       menu: "Menu",
+      pill_filter: "Filter by {tag}", series: "Image series", slide_n: "Image {n}",
       skip: "Skip to content",
       side_label: "Sidebar",
       nav_label: "Main menu",
       photo_alt: "Portrait of Lina Melissa Arndt",
       intro: "<strong>Digital and print media designer</strong> &amp; B.A. <strong class='nw'>UX design</strong> student.",
-      tagline: "I like design with a false bottom & details you only discover at second glance.",
       feed: "Feed", about: "That's me",
       cv: "So far", contact: "Say hi",
       filter: "Filter", reset: "reset",
@@ -1084,7 +1126,10 @@ html.modal-open { overflow: hidden; }
     $$(".box").forEach(function (tile) {
       var ids = (tile.getAttribute("data-tags") || "").split(" ").filter(Boolean);
       var p = $(".tile-tags", tile);
-      if (p) { p.textContent = ids.map(tagLabel).join(" "); }
+      if (p) {
+        p.textContent = ids.map(tagLabel).join(" ");
+        p.setAttribute("aria-label", t("pill_filter").replace("{tag}", ids.map(tagLabel).join(" ")));
+      }
       tile.setAttribute("aria-label", t("box_label").replace("{title}", tile.getAttribute("data-title")).replace("{tag}", ids.map(tagLabel).join(" ")));
     });
   }
@@ -1176,7 +1221,7 @@ html.modal-open { overflow: hidden; }
   // Ping-Pong: normal abspielen bis zum Ende, dann per requestAnimationFrame rückwärts bis 0, dann wieder vorwärts
   function pingPong(v) {
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var raf = 0, last = 0, pos = 0, reversing = false, visible = true;
+    var raf = 0, last = 0, pos = 0, reversing = false;
 
     function backwards(ts) {
       if (!reversing) { return; }
@@ -1184,7 +1229,7 @@ html.modal-open { overflow: hidden; }
       pos = Math.max(0, pos - (ts - last) / 1000);   // Echtzeit rückwärts zählen
       last = ts;
       if (!v.seeking) { v.currentTime = pos; }        // nicht stapeln, solange noch gesprungen wird
-      if (pos <= 0) { reversing = false; last = 0; v.currentTime = 0; v.play(); return; }
+      if (pos <= 0) { reversing = false; last = 0; v.currentTime = 0; tryPlay(v); return; }
       raf = requestAnimationFrame(backwards);
     }
     v.addEventListener("ended", function () {
@@ -1194,15 +1239,13 @@ html.modal-open { overflow: hidden; }
     });
     if (reduce) { v.removeAttribute("autoplay"); v.pause(); return; }
 
-    // außerhalb des Bildschirms pausieren (spart Akku)
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[0].isIntersecting;
-        if (!visible) { v.pause(); cancelAnimationFrame(raf); }
-        else if (reversing) { last = 0; raf = requestAnimationFrame(backwards); }
-        else { v.play().catch(function () {}); }
-      }).observe(v);
-    }
+    // Haken für die zentrale Video-Steuerung weiter unten (außerhalb des Bildschirms pausieren, Rückkehr)
+    v._hide = function () { v.pause(); cancelAnimationFrame(raf); };
+    v._show = function () {
+      if (reversing) { last = 0; raf = requestAnimationFrame(backwards); }
+      else { tryPlay(v); }
+    };
+    v._isReversing = function () { return reversing; };
   }
   $$("video.pingpong").forEach(pingPong);
 
@@ -1265,43 +1308,85 @@ html.modal-open { overflow: hidden; }
   }
   $$(".box--slider").forEach(slider);
 
-  // Videos mit Loop pausieren, wenn sie nicht im Bild sind (spart Akku)
+  /* ---------- Videos: starten von selbst, auch auf dem Handy ---------- */
+  // Stumm + playsinline sind Pflicht für Autoplay (iOS/Android). Zusätzlich versuchen wir es bei jeder Gelegenheit
+  // erneut: nach dem Laden, beim Sichtbarwerden und bei der ersten Berührung. Das hilft, wenn der Browser den ersten
+  // Start blockiert hat (z. B. im iPhone-Stromsparmodus). Unsichtbare Videos pausieren (spart Akku).
+  var videos = $$(".box video");
+  videos.forEach(function (v) {
+    v.muted = true; v.defaultMuted = true; v.autoplay = true; v.controls = false; v.preload = "auto";
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+    v._vis = true;
+  });
+  function tryPlay(v) {
+    if (reduceMotion || v._vis === false || v.ended) { return; }
+    if (v._isReversing && v._isReversing()) { return; }      // Ping-Pong läuft gerade rückwärts: nicht stören
+    if (!v.paused) { return; }
+    var pr = v.play();
+    if (pr && pr.catch) { pr.catch(function () { /* blockiert: wird bei nächster Gelegenheit erneut versucht */ }); }
+  }
+  function tryAll() { videos.forEach(tryPlay); }
+
+  videos.forEach(function (v) {
+    ["loadedmetadata", "loadeddata", "canplay", "stalled", "suspend"].forEach(function (ev) { v.addEventListener(ev, function () { tryPlay(v); }); });
+  });
+  window.addEventListener("load", tryAll);
+  window.addEventListener("pageshow", tryAll);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { tryAll(); } });
+  ["touchstart", "touchend", "pointerdown", "click", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, tryAll, { passive: true });
+  });
+
   if ("IntersectionObserver" in window) {
     var vio = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         var v = en.target;
-        if (en.isIntersecting) { var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); } } else { v.pause(); }
+        v._vis = en.isIntersecting;
+        if (en.isIntersecting) { if (v._show) { v._show(); } else { tryPlay(v); } }
+        else if (v._hide) { v._hide(); } else { v.pause(); }
       });
-    });
-    $$("video[loop]").forEach(function (v) { if (!reduceMotion) { vio.observe(v); } else { v.pause(); } });
-  }
-
-  /* ---------- Masonry-Raster: jede Box bekommt so viele 1-px-Zeilen, wie sie hoch ist ---------- */
-  // Die Boxen bleiben an ihrem Platz im HTML (Videos und Animationen laufen ungestört weiter);
-  // nur ihre Zeilenhöhe im CSS-Grid wird gesetzt. Ändert sich eine Box (Bild geladen, Fenster gedreht,
-  // Filter an/aus), misst der ResizeObserver neu.
-  (function () {
-    var feed = $("#feed");
-    function setSpan(box) {
-      var gap = parseFloat(getComputedStyle(feed).columnGap) || 0;   // gleicher Abstand wie zwischen den Spalten
-      box.style.gridRowEnd = "span " + Math.max(1, Math.ceil(box.offsetHeight + gap));
-    }
-    var boxes = $$(".box", feed);
-    if ("ResizeObserver" in window) {
-      var ro = new ResizeObserver(function (entries) { entries.forEach(function (en) { setSpan(en.target); }); });
-      boxes.forEach(function (b) { ro.observe(b); });
-    } else {
-      var all = function () { boxes.forEach(setSpan); };
-      window.addEventListener("resize", all);
-      window.addEventListener("load", all);
-      $$("img, video", feed).forEach(function (m) { m.addEventListener("load", all); m.addEventListener("loadedmetadata", all); });
-    }
-    boxes.forEach(setSpan);
-  })();
+    }, { rootMargin: "120px 0px" });                         // etwas vor dem Bildschirmrand starten
+    videos.forEach(function (v) { if (reduceMotion) { v.pause(); } else { vio.observe(v); } });
+  } else { tryAll(); }
 
   /* ---------- Overview-Fenster ---------- */
   var modal = $("#modal");
   var opener = null;   // Box, die das Fenster geöffnet hat (Fokus geht beim Schließen dorthin zurück)
+
+
+  // ----- Serien im Overview: wischen (Scroll-Snap), Punkte als Anzeige und zum Antippen, Pfeiltasten -----
+  var dots = $("#modalDots");
+  function resetSeries(media) {
+    media.classList.remove("is-series");
+    media.removeAttribute("tabindex"); media.removeAttribute("role"); media.removeAttribute("aria-label");
+    media.onscroll = null; media.onkeydown = null;
+    dots.hidden = true; dots.innerHTML = "";
+  }
+  function series(media, n) {
+    if (n < 2) { return; }
+    media.classList.add("is-series");
+    media.tabIndex = 0;
+    media.setAttribute("role", "group");
+    media.setAttribute("aria-label", t("series"));
+    for (var k = 0; k < n; k++) {
+      var d = document.createElement("button");
+      d.type = "button";
+      d.setAttribute("aria-label", t("slide_n").replace("{n}", k + 1));
+      d.addEventListener("click", (function (idx) { return function () { media.scrollTo({ left: idx * media.clientWidth, behavior: "smooth" }); }; })(k));
+      dots.appendChild(d);
+    }
+    dots.hidden = false;
+    function mark() {
+      var idx = Math.round(media.scrollLeft / media.clientWidth);
+      $$("button", dots).forEach(function (d, k) { d.setAttribute("aria-current", k === idx ? "true" : "false"); });
+    }
+    media.onscroll = mark;
+    media.onkeydown = function (e) {
+      if (e.key === "ArrowRight") { media.scrollBy({ left: media.clientWidth, behavior: "smooth" }); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { media.scrollBy({ left: -media.clientWidth, behavior: "smooth" }); e.preventDefault(); }
+    };
+    mark();
+  }
 
   function openModal(box) {
     opener = box;
@@ -1312,6 +1397,7 @@ html.modal-open { overflow: hidden; }
     // Medium in die Vorschau übernehmen: Video (stumm, Loop), sonst das Bild mit data-modal bzw. das erste Bild
     var media = $("#modalMedia");
     media.innerHTML = "";
+    resetSeries(media);
     var video = $("video", box);
     var image = $("img[data-modal]", box) || $("img", box);
     if (video) {
@@ -1321,13 +1407,15 @@ html.modal-open { overflow: hidden; }
       media.appendChild(v);
       var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); }
     } else if ($(".slider", box)) {
-      // Serie: alle Bilder (ohne den Klon für den Endlos-Loop) untereinander zeigen
-      $$(".slider-track img:not([data-clone])", box).forEach(function (src) {
+      // Serie: alle Bilder (ohne den Klon für den Endlos-Loop) zum Durchwischen
+      var srcs = $$(".slider-track img:not([data-clone])", box);
+      srcs.forEach(function (src, k) {
         var si = document.createElement("img");
         si.src = src.getAttribute("src");
-        si.alt = box.getAttribute("data-title");
+        si.alt = box.getAttribute("data-title") + " – " + t("slide_n").replace("{n}", k + 1);
         media.appendChild(si);
       });
+      series(media, srcs.length);
     } else if (image) {
       var im = document.createElement("img");
       im.src = image.getAttribute("src");
@@ -1340,10 +1428,35 @@ html.modal-open { overflow: hidden; }
     modal.showModal();
   }
 
-  // Overview-Fenster vorerst AUS: Klick auf eine Box tut nichts. Zum Aktivieren auf true setzen
-  // (und im HTML die <article class="box"> wieder zu <button type="button" aria-haspopup="dialog"> machen).
+  // ----- Shortcut: Tippen auf die Pill einer Box filtert nach diesem Hashtag (nochmal tippen = Filter aus) -----
+  function filterTo(id) {
+    active = (active.length === 1 && active[0] === id) ? [] : [id];
+    $$(".chip").forEach(function (c) { c.setAttribute("aria-pressed", active.indexOf(c.getAttribute("data-tag")) !== -1 ? "true" : "false"); });
+    applyFilter();
+    if (window.scrollY > 0) {
+      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    }
+  }
+
+  // Overview-Fenster vorerst AUS: Klick auf eine Box tut nichts. Zum Aktivieren auf true setzen –
+  // die Boxen werden dann automatisch klick- und tastaturbedienbar (role="button", Enter/Leertaste).
   var MODAL_ENABLED = false;
+  if (MODAL_ENABLED) {
+    $$(".box").forEach(function (b) {
+      b.setAttribute("role", "button"); b.tabIndex = 0; b.setAttribute("aria-haspopup", "dialog"); b.style.cursor = "pointer";
+      b.addEventListener("keydown", function (e) {
+        if (e.target === b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openModal(b); }
+      });
+    });
+  }
   $("#feed").addEventListener("click", function (e) {
+    var pill = e.target.closest(".pill");
+    if (pill) {
+      var ids = (pill.closest(".box").getAttribute("data-tags") || "").split(" ").filter(Boolean);
+      if (ids.length) { filterTo(ids[0]); }
+      return;                                   // Pill-Klick öffnet nie das Overview-Fenster
+    }
     if (!MODAL_ENABLED) { return; }
     var box = e.target.closest(".box");
     if (box) { openModal(box); }
@@ -1352,6 +1465,31 @@ html.modal-open { overflow: hidden; }
   // Klick auf den Backdrop: trifft direkt das <dialog> (der Inhalt liegt in .modal-card)
   modal.addEventListener("click", function (e) { if (e.target === modal) { modal.close(); } });
   // greift bei X, ESC und Backdrop gleichermaßen
+
+  // Bottom Sheet (Handy): nach unten ziehen schließt das Fenster
+  (function () {
+    var startY = 0, dy = 0, drag = false;
+    function isSheet() { return window.matchMedia && window.matchMedia("(max-width: 900px)").matches; }
+    modal.addEventListener("touchstart", function (e) {
+      if (!isSheet() || modal.scrollTop > 0 || e.target.closest(".is-series")) { drag = false; return; }
+      startY = e.touches[0].clientY; dy = 0; drag = true; modal.style.transition = "none";
+    }, { passive: true });
+    modal.addEventListener("touchmove", function (e) {
+      if (!drag) { return; }
+      dy = Math.max(0, e.touches[0].clientY - startY);
+      modal.style.transform = dy ? "translateY(" + dy + "px)" : "";
+    }, { passive: true });
+    modal.addEventListener("touchend", function () {
+      if (!drag) { return; }
+      drag = false;
+      modal.style.transition = "transform .2s ease";
+      if (dy > 110) {
+        modal.style.transform = "translateY(100%)";
+        setTimeout(function () { modal.close(); modal.style.transform = ""; modal.style.transition = ""; }, 190);
+      } else { modal.style.transform = ""; }
+    });
+  })();
+
   modal.addEventListener("close", function () {
     document.documentElement.classList.remove("modal-open");
     $("#modalMedia").innerHTML = "";   // stoppt ein evtl. laufendes Video
@@ -1364,15 +1502,25 @@ html.modal-open { overflow: hidden; }
       lang = lang === "de" ? "en" : "de";
       store("lang", lang);
       applyLang();
+      measureBar();                 // Rollen-Text hat eine andere Länge -> Header-Höhe neu messen
     });
   });
 
   /* ---------- Mobile: Menü auf-/zuklappen ---------- */
-  var menuBtn = $("#menuBtn"), menu = $("#mMenu");
+  var menuBtn = $("#menuBtn"), menu = $("#mMenu"), bar = $(".mbar"), filterBar = $(".mfilter");
+  // Das Menü öffnet sich als Fläche direkt unter dem Header. Liegt die Hashtag-Leiste gerade im Bild,
+  // beginnt das Menü erst UNTER ihr – so bleiben die Pills sichtbar und nichts wird überdeckt.
+  function placeMenu() {
+    var gap = Math.max(0, filterBar.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom);
+    menu.style.top = (bar.offsetHeight + gap + 6) + "px";
+  }
   function setMenu(open) {
     menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
     menu.hidden = !open;
+    if (open) { placeMenu(); }
   }
+  window.addEventListener("scroll", function () { if (!menu.hidden) { placeMenu(); } }, { passive: true });
+  window.addEventListener("resize", function () { if (!menu.hidden) { placeMenu(); } });
   menuBtn.addEventListener("click", function () { setMenu(menu.hidden); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !menu.hidden) { setMenu(false); menuBtn.focus(); }
@@ -1381,6 +1529,44 @@ html.modal-open { overflow: hidden; }
   // Avatar im Mobile-Header: fehlt profilbild.jpg, bleibt das Kürzel "LA"
   var avatarImg = $("#mAvatar img");
   avatarImg.addEventListener("error", function () { avatarImg.style.display = "none"; });
+
+  /* ---------- Mobile: Header zieht sich beim Scrollen zusammen ---------- */
+  // Der Header ist fixiert, ein Spacer hält seinen Platz frei – so verschiebt sich beim Zusammenziehen nichts.
+  var spacer = $("#mbarSpacer");
+  function measureBar() {
+    var was = bar.classList.contains("is-compact");
+    bar.classList.remove("is-compact");
+    bar.style.transition = "none"; $$("*", bar).forEach(function (el) { el.style.transition = "none"; });
+    spacer.style.setProperty("--mbar-h", bar.offsetHeight + "px");
+    void bar.offsetHeight;
+    bar.style.transition = ""; $$("*", bar).forEach(function (el) { el.style.transition = ""; });
+    if (was) { bar.classList.add("is-compact"); }
+  }
+  function updateBar() {
+    var y = window.scrollY;
+    if (y > 40) { bar.classList.add("is-compact"); } else if (y < 10) { bar.classList.remove("is-compact"); }   // Hysterese gegen Flackern
+  }
+  window.addEventListener("resize", measureBar);
+
+  /* ---------- Kritzeleien: leichter Parallax-Effekt (bewegen sich etwas langsamer als die Kacheln) ---------- */
+  var doodles = $$(".doodle"), wrap = $(".feed-wrap");
+  var calmMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function updateDoodles() {
+    if (calmMotion) { return; }
+    var r = wrap.getBoundingClientRect();
+    var rel = r.top + r.height / 2 - window.innerHeight / 2;          // 0, wenn die Mitte des Rasters in Bildschirmmitte liegt
+    doodles.forEach(function (d) {
+      var py = Math.max(-36, Math.min(36, -rel * parseFloat(d.getAttribute("data-speed")) * 0.35));   // sanft und auf ±36 px begrenzt: bleibt im Zwischenraum
+      d.style.setProperty("--py", py.toFixed(1) + "px");
+    });
+  }
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (ticking) { return; }
+    ticking = true;
+    requestAnimationFrame(function () { updateBar(); updateDoodles(); ticking = false; });
+  }, { passive: true });
+  measureBar(); updateBar(); updateDoodles();
 
   /* ---------- Foto-Fallback (zeigt "LA", falls profilbild.jpg fehlt) ---------- */
   var photo = $("#photo");
@@ -1391,6 +1577,7 @@ html.modal-open { overflow: hidden; }
   /* ---------- Start ---------- */
   readUrl();
   applyLang();
+  if (typeof measureBar === "function") { measureBar(); }
 })();
 </script>
 </body>
