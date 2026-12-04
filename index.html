@@ -1349,6 +1349,29 @@ html.modal-open { overflow: hidden; }
     videos.forEach(function (v) { if (reduceMotion) { v.pause(); } else { vio.observe(v); } });
   } else { tryAll(); }
 
+  /* ---------- Masonry-Raster: jede Box bekommt so viele 1-px-Zeilen, wie sie hoch ist ---------- */
+  // Die Boxen bleiben an ihrem Platz im HTML (Videos und Animationen laufen ungestört weiter);
+  // nur ihre Zeilenhöhe im CSS-Grid wird gesetzt. Ändert sich eine Box (Bild geladen, Fenster gedreht,
+  // Filter an/aus), misst der ResizeObserver neu.
+  (function () {
+    var feed = $("#feed");
+    function setSpan(box) {
+      var gap = parseFloat(getComputedStyle(feed).columnGap) || 0;   // gleicher Abstand wie zwischen den Spalten
+      box.style.gridRowEnd = "span " + Math.max(1, Math.ceil(box.offsetHeight + gap));
+    }
+    var boxes = $$(".box", feed);
+    if ("ResizeObserver" in window) {
+      var ro = new ResizeObserver(function (entries) { entries.forEach(function (en) { setSpan(en.target); }); });
+      boxes.forEach(function (b) { ro.observe(b); });
+    } else {
+      var all = function () { boxes.forEach(setSpan); };
+      window.addEventListener("resize", all);
+      window.addEventListener("load", all);
+      $$("img, video", feed).forEach(function (m) { m.addEventListener("load", all); m.addEventListener("loadedmetadata", all); });
+    }
+    boxes.forEach(setSpan);
+  })();
+
   /* ---------- Overview-Fenster ---------- */
   var modal = $("#modal");
   var opener = null;   // Box, die das Fenster geöffnet hat (Fokus geht beim Schließen dorthin zurück)
