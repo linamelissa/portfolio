@@ -158,8 +158,7 @@ a { color: inherit; }
 
 /* Körnung über der ganzen Leiste */
 .sidebar::before,
-.mbar::before,
-.m-menu::before {
+.mbar::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -401,7 +400,6 @@ a { color: inherit; }
   transition: transform .2s ease, box-shadow .2s ease;
 }
 .box[hidden] { display: none; }
-/* kein Hover-Effekt, solange die Boxen nicht klickbar sind */
 
 
 /* ---------- Medien-Boxen (echte Bilder/Videos) ---------- */
@@ -473,6 +471,58 @@ button.pill { pointer-events: auto; cursor: pointer; -webkit-appearance: none; a
 button.pill:hover { background: #000; }
 button.pill:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--side-bg), 0 0 0 4px #fff; }
 button.pill::after { content: ""; position: absolute; inset: -6px; }   /* größere Tippfläche, ohne dass die Pill wächst */
+
+
+/* ---------- Datums-Stempel (oben rechts, z. B. "Nov '25") ---------- */
+.stamp {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(24, 24, 24, .58);
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, .12);
+  color: #fff;
+  font: 600 11.5px/1.2 var(--font-body);
+  letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.stamp:empty { display: none; }
+
+/* ---------- Sortier-Schalter: oben rechts auf der Seite ---------- */
+.content { position: relative; }
+.feed-tools {
+  position: absolute; top: 2px; right: 32px; z-index: 5;
+  display: inline-flex; gap: 2px; padding: 3px;
+  border-radius: 999px; background: var(--side-bg); border: 1px solid rgba(255, 255, 255, .14);
+}
+.sort-btn {
+  -webkit-appearance: none; appearance: none; border: 0; background: transparent; cursor: pointer;
+  padding: 5px 12px; border-radius: 999px; min-height: 28px;
+  color: var(--side-soft); font: 600 12px/1.2 var(--font-body); white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+.sort-btn:hover { color: #fff; }
+.sort-btn[aria-pressed="true"] { background: #fff; color: #111; }
+.sort-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 4px var(--side-bg); }
+
+/* ---------- Hover auf Kacheln (nur Geräte mit Maus, nicht bei reduzierter Bewegung) ---------- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .box { transition: transform .26s cubic-bezier(.22, 1, .36, 1), box-shadow .26s cubic-bezier(.22, 1, .36, 1); }
+  .box:hover { transform: translateY(-4px) scale(1.018); z-index: 3;
+               box-shadow: 0 2px 4px rgba(0, 0, 0, .07), 0 18px 34px rgba(0, 0, 0, .17); }
+  /* freigestellte Motive: nur anheben, kein Schatten, kein Zoom */
+  .box--free:hover { transform: translateY(-3px) scale(1.015); box-shadow: none; }
+  /* Medium bewegt sich leicht im beschnittenen Rahmen */
+  .box:not(.box--free) > img, .box:not(.box--free) > video, .box--slider .slider, .box--scroll .scroller {
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
+  .box:not(.box--free):hover > img, .box:not(.box--free):hover > video { transform: scale(1.04); }
+  .box--slider:hover .slider, .box--scroll:hover .scroller { transform: scale(1.03); }
+}
 
 /* ---------- Kritzeleien (Hintergrund, nicht klickbar) ---------- */
 .doodles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
@@ -621,13 +671,23 @@ html.modal-open { overflow: hidden; }
   .m-burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
   .m-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
-  /* aufklappbares Menü: legt sich unter den Header */
-  /* Menü: eigene abgerundete Fläche unter dem Header, gleiche Farbe und Körnung (top setzt script.js) */
-  .m-menu { position: absolute; left: 8px; right: 8px; top: 100%; z-index: 5; padding: 8px 12px 16px; background: var(--side-bg); border-radius: 20px; box-shadow: 0 14px 24px rgba(0,0,0,.25); }
-  .m-menu > * { position: relative; z-index: 1; }
-  .m-menu[hidden] { display: none; }
+  /* Menü-Schublade: gehört zum Header (gleiche Fläche, die Körnung des Headers liegt darüber).
+     Öffnen: ease-out ~320 ms, Schließen schneller (~230 ms). Höhe über grid-template-rows 0fr -> 1fr. */
+  .m-menu { display: grid; grid-template-rows: 0fr; visibility: hidden;
+            transition: grid-template-rows .23s cubic-bezier(.4, 0, 1, 1), visibility 0s linear .23s; }
+  .m-menu-clip { min-height: 0; overflow: hidden; }
+  .m-menu-in { padding: 2px 12px 18px; }
   .m-menu a { min-height: 44px; font-size: 15px; }
   .m-menu .legal { display: inline-block; margin: 10px 0 0 10px; font-size: 12px; }
+  .mbar.is-open .m-menu { grid-template-rows: 1fr; visibility: visible;
+            transition: grid-template-rows .32s cubic-bezier(.16, 1, .3, 1), visibility 0s; }
+  /* Einträge: erscheinen nacheinander (Stagger 35 ms), gleiten 7 px nach unten; beim Schließen alle gemeinsam und schnell */
+  .m-menu li, .m-menu .legal { opacity: 0; transform: translateY(-7px); transition: opacity .12s ease-in, transform .12s ease-in; }
+  .mbar.is-open .m-menu li, .mbar.is-open .m-menu .legal { opacity: 1; transform: none;
+            transition: opacity .28s ease-out calc(70ms + var(--i, 0) * 35ms), transform .34s cubic-bezier(.16, 1, .3, 1) calc(70ms + var(--i, 0) * 35ms); }
+  /* Header-Fläche läuft unten abgerundet weiter; der Spacer wächst synchron, damit Filter und Feed mitrutschen */
+  html.ready .mbar-spacer { transition: height .23s cubic-bezier(.4, 0, 1, 1); }    /* erst nach dem Laden, sonst "wächst" der Spacer beim Start */
+  html.menu-open .mbar-spacer { height: calc(var(--mbar-h, 100px) + var(--menu-h, 0px)); transition: height .32s cubic-bezier(.16, 1, .3, 1); }
 
   /* --- Filterleiste: dunkle Hashtag-Pills in einer Reihe zum Wischen --- */
   .mfilter {
@@ -651,10 +711,11 @@ html.modal-open { overflow: hidden; }
   .pill { top: 8px; left: 8px; padding: 3px 9px; font-size: 11px; }
 
   /* Freigestellte Elemente: Pill sitzt ÜBER dem Motiv statt darauf, so werden Schriftzüge nicht verdeckt */
-  .box--free { display: flex; flex-direction: column; align-items: flex-start; }
-  .box--free .pill { position: static; order: -1; margin-bottom: 6px; }
-  .box--free .fold-stack { width: 100%; }
-  .box--free > img { width: 100%; }
+  .box--free { display: flex; flex-flow: row wrap; align-items: center; gap: 6px; }
+  .box--free .pill, .box--free .stamp { position: static; order: -1; }
+  .box--free .stamp { margin-left: auto; }
+  .box--free .fold-stack, .box--free > img { flex: 0 0 100%; width: 100%; }
+  .stamp { top: 8px; right: 8px; padding: 3px 8px; font-size: 10.5px; }
 
   /* Kritzeleien: nur die dezenten, die keine Karten verdecken (unten im freien Bereich) */
   .d-wave, .d-loops, .d-dots, .d-hatch, .d-star { display: none; }
@@ -663,6 +724,13 @@ html.modal-open { overflow: hidden; }
   .d-hatch2 { width: 40px; left: 58%; }
 
   .wip { font-size: 13px; padding-top: 24px; }
+
+  /* Sortier-Schalter: eigene Zeile über dem Feed, rechtsbündig */
+  .feed-tools { position: static; align-self: flex-end; margin: 4px 0 10px; }
+}
+/* sehr schmale Handys: Stempel unten rechts, damit er nicht mit der Pill kollidiert */
+@media (max-width: 389px) {
+  .box:not(.box--free) .stamp { top: auto; bottom: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -674,6 +742,7 @@ html.modal-open { overflow: hidden; }
   .modal[open] { animation: none; }
   .doodle { translate: none; }
   .mbar *, .mbar { transition: none; }
+  .m-menu, .m-menu *, .mbar-spacer, .stamp, .sort-btn { transition: none !important; }
 }
 </style>
 </head>
@@ -709,15 +778,18 @@ html.modal-open { overflow: hidden; }
     </div>
     <!-- Rolle: unter dem Namen, klein und zweizeilig, damit der Header kompakt bleibt -->
     <p class="m-role" data-i18n-html="intro"><strong>Mediengestalterin Digital &amp; Print</strong> &amp; B.A. <strong class="nw">UX-Design</strong> Studentin.</p>
-    <!-- aufklappbares Menü (Seiten sind noch nicht fertig, daher nicht klickbar) -->
-    <nav class="nav m-menu" id="mMenu" hidden aria-label="Hauptmenü" data-i18n-aria="nav_label">
-      <ul>
-        <li><a class="is-disabled" aria-disabled="true" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-work"/></svg><span data-i18n="feed">Feed</span></a></li>
-        <li><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span data-i18n="about">Das bin ich</span></a></li>
-        <li><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
-        <li><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
-      </ul>
-      <a class="legal is-disabled" aria-disabled="true" data-i18n="legal">Impressum &amp; Datenschutz</a>
+    <!-- Menü-Schublade: Teil des Headers (gleiche Fläche, gleiche Körnung), fährt von oben nach unten aus und schiebt Filter und Feed mit.
+         inert = im geschlossenen Zustand nicht fokussierbar und für Screenreader unsichtbar. --i = Verzögerung pro Eintrag. -->
+    <nav class="nav m-menu" id="mMenu" inert aria-label="Hauptmenü" data-i18n-aria="nav_label">
+      <div class="m-menu-clip"><div class="m-menu-in">
+        <ul>
+          <li style="--i:0"><a class="is-disabled" aria-disabled="true" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-work"/></svg><span data-i18n="feed">Feed</span></a></li>
+          <li style="--i:1"><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span data-i18n="about">Das bin ich</span></a></li>
+          <li style="--i:2"><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
+          <li style="--i:3"><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
+        </ul>
+        <a class="legal is-disabled" style="--i:4" aria-disabled="true" data-i18n="legal">Impressum &amp; Datenschutz</a>
+      </div></div>
     </nav>
   </header>
   <div class="mbar-spacer" id="mbarSpacer" aria-hidden="true"></div>
@@ -783,6 +855,12 @@ html.modal-open { overflow: hidden; }
       <h1 class="sr-only" data-i18n="h1">Feed</h1>
       <p id="count" class="sr-only" role="status" aria-live="polite"></p>
 
+      <!-- Sortierung: damals → heute / heute → damals. Nochmal auf den aktiven Knopf tippen = zurück zur kuratierten Mischung. -->
+      <div class="feed-tools" role="group" aria-label="Sortieren" data-i18n-aria="sort_label">
+        <button class="sort-btn" type="button" data-sort="asc" aria-pressed="false"><span data-i18n="sort_asc">Damals → heute</span></button>
+        <button class="sort-btn" type="button" data-sort="desc" aria-pressed="false"><span data-i18n="sort_desc">Heute → damals</span></button>
+      </div>
+
       <div class="feed-wrap">
       <!-- Kritzeleien: reine Dekoration, liegen hinter den Boxen. data-speed = Parallax-Stärke beim Scrollen (script.js) -->
       <div class="doodles" aria-hidden="true">
@@ -819,12 +897,13 @@ html.modal-open { overflow: hidden; }
                Slider (.box--slider): alle <img> im .slider-track, script.js wischt sie endlos weiter.
                Video: muted + playsinline + autoplay + loop. -->
 
-          <article class="box box--media" data-n="1" data-tags="uxui" data-title="sameSpot" style="--c:#2f5435">
+          <article class="box box--media" data-n="1" data-date="2026-04" data-tags="uxui" data-title="sameSpot" style="--c:#2f5435">
             <video class="pingpong" src="feed/samespot-loop.mp4" muted playsinline autoplay preload="auto" disablepictureinpicture></video>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-04"></time>
           </article>
 
-          <article class="box box--media box--slider" data-n="2" data-tags="logo" data-title="Zodiac Logos" style="--c:#e9e4f0">
+          <article class="box box--media box--slider" data-n="2" data-date="2023-03" data-tags="logo" data-title="Zodiac Logos" style="--c:#e9e4f0">
             <span class="slider" aria-hidden="true"><span class="slider-track">
               <img src="feed/zodiac1.png" alt="" loading="lazy">
               <img src="feed/zodiac2.png" alt="" loading="lazy">
@@ -835,121 +914,196 @@ html.modal-open { overflow: hidden; }
               <img src="feed/zodiac7.png" alt="" loading="lazy">
             </span></span>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2023-03"></time>
           </article>
 
-          <article class="box box--media" data-n="3" data-tags="uxui" data-title="Kino Grimm" style="--c:#1b1b1b">
+          <article class="box box--media" data-n="3" data-date="2026-09" data-tags="uxui" data-title="Kino Grimm" style="--c:#1b1b1b">
             <img src="feed/kinogrimm.jpg" alt="" loading="lazy">
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-09"></time>
           </article>
 
-          <article class="box box--media" data-n="4" data-tags="poster" data-title="Ergonomie-Poster" style="--c:#e3eae2">
+          <article class="box box--media" data-n="4" data-date="2021-03" data-tags="poster" data-title="Ergonomie-Poster" style="--c:#e3eae2">
             <img src="feed/ergonomieposter.png" alt="" loading="lazy">
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2021-03"></time>
           </article>
 
-          <article class="box box--media" data-n="5" data-tags="uxui" data-title="GreenSip" style="--c:#cfe3cf">
+          <article class="box box--media" data-n="5" data-date="2026-01" data-tags="uxui" data-title="GreenSip" style="--c:#cfe3cf">
             <video src="feed/greensip.mp4" muted playsinline autoplay loop preload="auto" disablepictureinpicture></video>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-01"></time>
           </article>
 
-          <article class="box box--media box--scroll" data-n="6" data-tags="uxui" data-title="pr.druck" style="--c:#e3eae2">
+          <article class="box box--media box--scroll" data-n="6" data-date="2026-01" data-tags="uxui" data-title="pr.druck" style="--c:#e3eae2">
             <!-- Langes Layout: nur ein Drittel der Höhe sichtbar, das Bild gleitet hoch und runter (CSS @keyframes scroller) -->
             <span class="scroller" aria-hidden="true"><img class="scroller-img" src="feed/prdruck.png" alt="" loading="lazy"></span>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-01"></time>
           </article>
 
-          <article class="box box--media box--slider" data-n="7" data-tags="poster" data-title="Yungblud" style="--c:#1f1f1f">
+          <article class="box box--media box--slider" data-n="7" data-date="2023-12" data-tags="poster" data-title="Yungblud" style="--c:#1f1f1f">
             <span class="slider" aria-hidden="true"><span class="slider-track">
               <img src="feed/yungblood1.png" alt="" loading="lazy">
               <img src="feed/yungblood2.png" alt="" loading="lazy">
               <img src="feed/yungblood3.png" alt="" loading="lazy">
             </span></span>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2023-12"></time>
           </article>
 
-          <article class="box box--media" data-n="8" data-tags="fotos" data-title="Venedig" style="--c:#d9dcd3">
+          <article class="box box--media" data-n="8" data-date="2025-08" data-tags="fotos" data-title="Venedig" style="--c:#d9dcd3">
             <img src="feed/venedig.png" alt="" loading="lazy">
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2025-08"></time>
           </article>
 
-          <article class="box box--media box--free box--free" data-n="9" data-tags="journal" data-title="Think outside">
+          <article class="box box--media box--free box--free" data-n="9" data-date="2026-12" data-tags="journal" data-title="Think outside">
             <img src="feed/thinkoutside.png" alt="" loading="lazy">
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-12"></time>
           </article>
 
-          <article class="box box--media box--slider" data-n="10" data-tags="zeichnungen" data-title="Zeichnungen 1" style="--c:#f1f0ea">
+          <article class="box box--media box--slider" data-n="10" data-date="2020-08" data-tags="zeichnungen" data-title="Machbar" style="--c:#f1f0ea">
+            <span class="slider" aria-hidden="true"><span class="slider-track">
+              <img data-base="feed/machbar1" alt="" loading="lazy">
+              <img data-base="feed/machbar2" alt="" loading="lazy">
+            </span></span>
+            <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2020-08"></time>
+          </article>
+
+          <article class="box box--media box--slider" data-n="11" data-date="2020-08" data-tags="zeichnungen" data-title="Zeichnungen 1" style="--c:#f1f0ea">
             <span class="slider" aria-hidden="true"><span class="slider-track">
               <img src="feed/z11.png" alt="" loading="lazy">
               <img src="feed/z12.png" alt="" loading="lazy">
               <img src="feed/z13.png" alt="" loading="lazy">
             </span></span>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2020-08"></time>
           </article>
 
-          <article class="box box--media" data-n="11" data-tags="animation" data-title="Schreibtisch" style="--c:#9fbfa2">
+          <article class="box box--media" data-n="12" data-date="2026-12" data-tags="animation" data-title="Schreibtisch" style="--c:#9fbfa2">
             <video src="feed/schreibtisch.mp4" muted playsinline autoplay loop preload="auto" disablepictureinpicture></video>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-12"></time>
           </article>
 
-          <article class="box box--media" data-n="12" data-tags="socialmedia" data-title="Bergedorfer Tierhilfe" style="--c:#e3eae2">
+          <article class="box box--media" data-n="13" data-date="2026-12" data-tags="socialmedia" data-title="Bergedorfer Tierhilfe" style="--c:#e3eae2">
             <img src="feed/bergedorfertierhilfe.jpg" alt="" loading="lazy">
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-12"></time>
           </article>
 
-          <article class="box box--media" data-n="13" data-tags="uxui" data-title="Memory Capsule" style="--c:#c9d6c8">
+          <article class="box box--media box--slider" data-n="14" data-date="2024-03" data-tags="fotos" data-title="Australien" style="--c:#d9dcd3">
+            <span class="slider" aria-hidden="true"><span class="slider-track">
+              <img data-base="feed/australien1" alt="" loading="lazy">
+              <img data-base="feed/australien2" alt="" loading="lazy">
+              <img data-base="feed/australien3" alt="" loading="lazy">
+              <img data-base="feed/australien4" alt="" loading="lazy">
+              <img data-base="feed/australien5" alt="" loading="lazy">
+              <img data-base="feed/australien6" alt="" loading="lazy">
+              <img data-base="feed/ich2" alt="" loading="lazy">
+            </span></span>
+            <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2024-03"></time>
+          </article>
+
+          <article class="box box--media" data-n="15" data-date="2026-03" data-tags="uxui" data-title="Memory Capsule" style="--c:#c9d6c8">
             <video src="feed/memorycapsule.mp4" muted playsinline autoplay loop preload="auto" disablepictureinpicture></video>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-03"></time>
           </article>
 
-          <article class="box box--media" data-n="14" data-tags="fotos" data-title="Journalbuch" style="--c:#ecebe4">
+          <article class="box box--media" data-n="16" data-date="2023-11" data-tags="fotos" data-title="Journalbuch" style="--c:#ecebe4">
             <img src="feed/journalbuch.png" alt="" loading="lazy">
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2023-11"></time>
           </article>
 
-          <article class="box box--media box--free box--free" data-n="15" data-tags="print" data-title="Arch &amp; Barre">
+          <article class="box box--media" data-n="17" data-date="2021-11" data-tags="poster" data-title="Backup-Poster" style="--c:#e3eae2">
+            <img data-base="feed/backup-poster" alt="" loading="lazy">
+            <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2021-11"></time>
+          </article>
+
+          <article class="box box--media box--free box--free" data-n="18" data-date="2026-11" data-tags="print" data-title="Arch &amp; Barre">
             <span class="fold-stack">
               <img class="af-closed" src="feed/archandbarre_2.png" alt="">
               <img class="af-open" data-modal src="feed/archandbarre_1.png" alt="">
             </span>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-11"></time>
           </article>
 
-          <article class="box box--media box--slider" data-n="16" data-tags="poster" data-title="Grundlagen PC" style="--c:#e9eae3">
+          <article class="box box--media box--slider" data-n="19" data-date="2020-10" data-tags="poster" data-title="Grundlagen PC" style="--c:#e9eae3">
             <span class="slider" aria-hidden="true"><span class="slider-track">
               <img src="feed/grundlagenpc1.png" alt="" loading="lazy">
               <img src="feed/grundlagenpc2.png" alt="" loading="lazy">
             </span></span>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2020-10"></time>
           </article>
 
-          <article class="box box--media" data-n="17" data-tags="uxui" data-title="Tara Mandle" style="--c:#e9eae3">
+          <article class="box box--media" data-n="20" data-date="2025-11" data-tags="uxui" data-title="Tara Mandle" style="--c:#e9eae3">
             <img src="feed/taramandle.png" alt="" loading="lazy">
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2025-11"></time>
           </article>
 
-          <article class="box box--media" data-n="18" data-tags="fotos" data-title="Plentymarkets" style="--c:#dddcd4">
+          <article class="box box--media" data-n="21" data-date="2025-08" data-tags="fotos" data-title="Rom" style="--c:#d9dcd3">
+            <video src="feed/rom.mp4" muted playsinline autoplay loop preload="auto" disablepictureinpicture></video>
+            <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2025-08"></time>
+          </article>
+
+          <article class="box box--media" data-n="22" data-date="2023-02" data-tags="fotos" data-title="Plentymarkets" style="--c:#dddcd4">
             <img src="feed/plentymarkets.png" alt="" loading="lazy">
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2023-02"></time>
           </article>
 
-          <article class="box box--media" data-n="19" data-tags="uxui" data-title="Zodiac" style="--c:#e9e4f0">
+          <article class="box box--media" data-n="23" data-date="2025-10" data-tags="uxui" data-title="Zodiac" style="--c:#e9e4f0">
             <video src="feed/zodiac.mp4" muted playsinline autoplay loop preload="auto" disablepictureinpicture></video>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2025-10"></time>
           </article>
 
-          <article class="box box--media box--slider" data-n="20" data-tags="zeichnungen" data-title="Zeichnungen 2" style="--c:#f1f0ea">
+          <article class="box box--media" data-n="24" data-date="2026-01" data-tags="uxui" data-title="Yumi" style="--c:#e9eae3">
+            <img data-base="feed/yumi" alt="" loading="lazy">
+            <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-01"></time>
+          </article>
+
+          <article class="box box--media box--slider" data-n="25" data-date="2020-08" data-tags="zeichnungen" data-title="Zeichnungen 2" style="--c:#f1f0ea">
             <span class="slider" aria-hidden="true"><span class="slider-track">
               <img src="feed/z21.png" alt="" loading="lazy">
               <img src="feed/z22.png" alt="" loading="lazy">
               <img src="feed/z23.png" alt="" loading="lazy">
             </span></span>
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2020-08"></time>
           </article>
 
-          <article class="box box--media" data-n="21" data-tags="socialmedia" data-title="UX Receipt" style="--c:#d9dcd3">
+          <article class="box box--media" data-n="26" data-date="2021-11" data-tags="poster" data-title="Schriftgeschichte" style="--c:#e3eae2">
+            <img data-base="feed/schriftgeschichte" alt="" loading="lazy">
+            <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2021-11"></time>
+          </article>
+
+          <article class="box box--media" data-n="27" data-date="2026-04" data-tags="socialmedia" data-title="UX Receipt" style="--c:#d9dcd3">
             <img src="feed/uxreceipt.jpg" alt="" loading="lazy">
             <button class="pill tile-tags" type="button"></button>
+            <time class="stamp" datetime="2026-04"></time>
           </article>
+
+          <!-- ===== NOCH KEINE KACHELN (Tag/Entscheidung fehlt) – Daten für später =====
+               Neue Kachel = <article> wie oben, mit data-date="JJJJ-MM" und <time class="stamp" datetime="JJJJ-MM"></time>.
+               Bilder ohne bekannte Endung: <img data-base="feed/name"> (script.js probiert png, jpg, jpeg, webp …).
+               postkarte-pflanzen 2022-04 · freunde.jpg 2022-08 · ich3.jpg 2022-10 · kassel1.JPEG 2022-11
+               ausbildungende1-3 (Serie) 2023-04 · ausbilder.jpg 2023-06 · abschlussausbildung1.jpeg/2.jpg 2023-06
+               familie.jpg 2023-07 · ich4.JPEG 2023-07 · ägypten1.jpg 2024-01 · ich1.MP4 / ich1.jpeg / ich-header.mp4 2024-10
+               blender_varianten.png 2024-11 · blender-raum.png 2024-11 (zertifikat-google.jpg bewusst nicht im Feed) -->
         </section>
       </div>
 
@@ -998,7 +1152,10 @@ html.modal-open { overflow: hidden; }
       modal_desc: "Hier steht später ein kurzer Beschreibungstext: worum es in dem Projekt ging, welche Rolle du hattest und was am Ende dabei herauskam.",
       modal_details: "Details", modal_role: "Rolle", modal_period: "Zeitraum", modal_tools: "Werkzeuge", modal_ph: "Platzhalter",
       modal_notes_h: "Notizen", modal_notes: "Platz für Notizen, Prozess-Schritte, Links …",
-      box_label: "{title}, {tag}",
+      box_label: "{title}, {tag}, {date}",
+      sort_label: "Sortieren", sort_asc: "Damals → heute", sort_desc: "Heute → damals",
+      months_s: "Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez",
+      months_l: "Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember",
       wip: "work in progress – brauche nur noch einen kurzen moment :)",
       menu: "Menü",
       pill_filter: "Nach {tag} filtern", series: "Bilderserie", slide_n: "Bild {n}",
@@ -1028,7 +1185,10 @@ html.modal-open { overflow: hidden; }
       modal_desc: "A short description goes here later: what the project was about, what your role was and what came out of it.",
       modal_details: "Details", modal_role: "Role", modal_period: "Period", modal_tools: "Tools", modal_ph: "Placeholder",
       modal_notes_h: "Notes", modal_notes: "Space for notes, process steps, links …",
-      box_label: "{title}, {tag}",
+      box_label: "{title}, {tag}, {date}",
+      sort_label: "Sort", sort_asc: "Then → now", sort_desc: "Now → then",
+      months_s: "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+      months_l: "January,February,March,April,May,June,July,August,September,October,November,December",
       wip: "work in progress – I just need a quick moment :)",
       menu: "Menu",
       pill_filter: "Filter by {tag}", series: "Image series", slide_n: "Image {n}",
@@ -1130,9 +1290,59 @@ html.modal-open { overflow: hidden; }
         p.textContent = ids.map(tagLabel).join(" ");
         p.setAttribute("aria-label", t("pill_filter").replace("{tag}", ids.map(tagLabel).join(" ")));
       }
-      tile.setAttribute("aria-label", t("box_label").replace("{title}", tile.getAttribute("data-title")).replace("{tag}", ids.map(tagLabel).join(" ")));
+      var dt = dateParts(tile), stamp = $(".stamp", tile), longDate = "";
+      if (dt) {
+        longDate = t("months_l").split(",")[dt.m - 1] + " " + dt.y;
+        if (stamp) {
+          stamp.textContent = t("months_s").split(",")[dt.m - 1] + " '" + String(dt.y).slice(-2);   // z. B. Nov '25
+          stamp.setAttribute("aria-label", longDate);
+        }
+      }
+      tile.setAttribute("aria-label", t("box_label").replace("{title}", tile.getAttribute("data-title")).replace("{tag}", ids.map(tagLabel).join(" ")).replace("{date}", longDate));
     });
   }
+
+  /* ---------- Datum + Sortierung ---------- */
+  function dateParts(tile) {
+    var m = /^(\d{4})-(\d{2})$/.exec(tile.getAttribute("data-date") || "");
+    return m ? { y: +m[1], m: +m[2] } : null;
+  }
+  var sortMode = "";   // "" = kuratierte Mischung, "asc" = damals → heute, "desc" = heute → damals
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function applySort(animate) {
+    var tiles = $$(".box"), before = [];
+    if (animate && !calm) {
+      tiles.forEach(function (tile) { before.push(tile.hidden ? null : tile.getBoundingClientRect()); });
+    }
+    // Sortiert wird nur über CSS-order: kein Verschieben im DOM, Videos und Animationen laufen ungestört weiter.
+    var list = tiles.map(function (tile, i) {
+      var d = dateParts(tile);
+      return { tile: tile, i: i, k: d ? d.y * 12 + d.m : 0 };
+    });
+    if (sortMode) {
+      list.sort(function (a, b) { return (sortMode === "asc" ? a.k - b.k : b.k - a.k) || a.i - b.i; });
+    }
+    list.forEach(function (o, rank) { o.tile.style.order = sortMode ? rank : ""; });
+    $$(".sort-btn").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-sort") === sortMode ? "true" : "false"); });
+    if (before.length && tiles[0].animate) {
+      // sanftes Umsortieren: jede Kachel gleitet von ihrer alten an die neue Position
+      tiles.forEach(function (tile, i) {
+        var o = before[i];
+        if (!o || tile.hidden) { return; }
+        var n = tile.getBoundingClientRect(), dx = o.left - n.left, dy = o.top - n.top;
+        if (Math.abs(dx) + Math.abs(dy) < 2) { return; }
+        tile.animate([{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "none" }],
+                     { duration: 480, easing: "cubic-bezier(.22,1,.36,1)" });
+      });
+    }
+  }
+  $$(".sort-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var mode = btn.getAttribute("data-sort");
+      sortMode = sortMode === mode ? "" : mode;     // nochmal tippen = zurück zur Mischung
+      applySort(true);
+    });
+  });
 
   function applyFilter() {
     var tiles = $$(".box");
@@ -1198,6 +1408,24 @@ html.modal-open { overflow: hidden; }
   });
 
   /* ---------- Medien: fehlende Dateien, Flyer-Größe, Ping-Pong-Video ---------- */
+
+  // Bilder mit data-base (ohne Dateiendung): script.js probiert gängige Endungen, bis eine Datei existiert.
+  // Gilt für alle <img> mit demselben Namen (auch den Klon im Slider).
+  (function () {
+    var EXT = ["png", "jpg", "jpeg", "webp", "JPG", "JPEG", "PNG", "avif"], done = {};
+    $$("img[data-base]").forEach(function (el) {
+      var base = el.getAttribute("data-base");
+      if (done[base]) { return; }
+      done[base] = true;
+      (function probe(i) {
+        if (i >= EXT.length) { $$('img[data-base="' + base + '"]').forEach(function (m) { m.src = base + ".png"; }); return; }   // nichts gefunden -> Platzhalter
+        var p = new Image();
+        p.onload = function () { $$('img[data-base="' + base + '"]').forEach(function (m) { m.src = base + "." + EXT[i]; }); };
+        p.onerror = function () { probe(i + 1); };
+        p.src = base + "." + EXT[i];
+      })(0);
+    });
+  })();
 
   // Fehlt eine Datei im Ordner feed/, bleibt die Box als ruhige Platzhalterfläche stehen
   $$(".box img, .box video").forEach(function (el) {
@@ -1529,24 +1757,26 @@ html.modal-open { overflow: hidden; }
     });
   });
 
-  /* ---------- Mobile: Menü auf-/zuklappen ---------- */
-  var menuBtn = $("#menuBtn"), menu = $("#mMenu"), bar = $(".mbar"), filterBar = $(".mfilter");
-  // Das Menü öffnet sich als Fläche direkt unter dem Header. Liegt die Hashtag-Leiste gerade im Bild,
-  // beginnt das Menü erst UNTER ihr – so bleiben die Pills sichtbar und nichts wird überdeckt.
-  function placeMenu() {
-    var gap = Math.max(0, filterBar.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom);
-    menu.style.top = (bar.offsetHeight + gap + 6) + "px";
-  }
+  /* ---------- Mobile: Menü-Schublade ---------- */
+  // Das Menü ist Teil des Headers. Beim Öffnen wächst es nach unten, der Spacer wächst synchron mit (CSS),
+  // dadurch rutschen Filter-Pills und Feed mit nach unten, nichts wird überdeckt.
+  var menuBtn = $("#menuBtn"), menu = $("#mMenu"), bar = $(".mbar"), menuIn = $(".m-menu-in"), menuOpen = false;
+  function measureMenu() { $("#mbarSpacer").style.setProperty("--menu-h", menuIn.scrollHeight + "px"); }
   function setMenu(open) {
+    menuOpen = open;
+    if (open) { measureMenu(); }
     menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    menu.hidden = !open;
-    if (open) { placeMenu(); }
+    menu.inert = !open;
+    bar.classList.toggle("is-open", open);
+    document.documentElement.classList.toggle("menu-open", open);
   }
-  window.addEventListener("scroll", function () { if (!menu.hidden) { placeMenu(); } }, { passive: true });
-  window.addEventListener("resize", function () { if (!menu.hidden) { placeMenu(); } });
-  menuBtn.addEventListener("click", function () { setMenu(menu.hidden); });
+  menuBtn.addEventListener("click", function () { setMenu(!menuOpen); });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !menu.hidden) { setMenu(false); menuBtn.focus(); }
+    if (e.key === "Escape" && menuOpen) { setMenu(false); menuBtn.focus(); }
+  });
+  window.addEventListener("resize", function () {
+    if (!menuOpen) { return; }
+    if (window.innerWidth > 900) { setMenu(false); } else { measureMenu(); }
   });
 
   // Avatar im Mobile-Header: fehlt profilbild.jpg, bleibt das Kürzel "LA"
@@ -1560,7 +1790,7 @@ html.modal-open { overflow: hidden; }
     var was = bar.classList.contains("is-compact");
     bar.classList.remove("is-compact");
     bar.style.transition = "none"; $$("*", bar).forEach(function (el) { el.style.transition = "none"; });
-    spacer.style.setProperty("--mbar-h", bar.offsetHeight + "px");
+    spacer.style.setProperty("--mbar-h", (bar.offsetHeight - menu.offsetHeight) + "px");   // ohne die ausgefahrene Schublade
     void bar.offsetHeight;
     bar.style.transition = ""; $$("*", bar).forEach(function (el) { el.style.transition = ""; });
     if (was) { bar.classList.add("is-compact"); }
@@ -1600,6 +1830,8 @@ html.modal-open { overflow: hidden; }
   /* ---------- Start ---------- */
   readUrl();
   applyLang();
+  applySort(false);
+  requestAnimationFrame(function () { document.documentElement.classList.add("ready"); });
   if (typeof measureBar === "function") { measureBar(); }
 })();
 </script>
