@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-title="page_title">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -613,10 +613,6 @@ html.modal-open { overflow: hidden; }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 
 /* ---------- Nicht klickbare Menüpunkte (Seiten noch nicht fertig) ---------- */
-.is-disabled { cursor: default; }
-.nav a.is-disabled:hover { background: none; color: var(--side-soft); }
-.nav a.is-disabled[aria-current="page"]:hover { color: #fff; }
-.legal.is-disabled:hover { color: var(--side-soft); }
 
 /* =========================================================
    MOBILE (unter 900 px): kompakter Header, Filterleiste, 2 Spalten
@@ -893,6 +889,17 @@ html.modal-open { overflow: hidden; }
   .me__next::after { animation: none; }
   .station__card, .me-cv .station__card, .me-btn { transition: none; }
 }
+
+/* ---------- Impressum & Datenschutz: einfache Karte im gleichen Stil ---------- */
+.content.content--page { padding: 36px 32px 40px 40px; }
+.page-card { max-width: 680px; padding: 28px 30px; border-radius: 28px; background: rgba(250, 250, 247, .92); box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .3), 0 0 0 1px rgba(0, 0, 0, .05); }
+.page-card h2 { margin: 18px 0 8px; font: 700 clamp(24px, 3vw, 34px)/1.1 var(--font-display); }
+.page-card h3 { margin: 14px 0 6px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+.page-card p { margin: 0 0 12px; color: var(--ink-soft); font-size: 15px; line-height: 1.6; }
+.page-card a { color: var(--green); font-weight: 600; }
+.page-card .me-kicker { margin: 0; color: #fff; }
+.page-card .page-note { padding-top: 8px; font-size: 13px; color: #5e665d; }
+@media (max-width: 900px) { .content.content--page { padding: 16px 12px 32px; } .page-card { padding: 22px 18px; border-radius: 24px; } }
 </style>
 </head>
 <body>
@@ -931,10 +938,10 @@ html.modal-open { overflow: hidden; }
         <ul>
           <li style="--i:0"><a href="test.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-work"/></svg><span data-i18n="feed">Feed</span></a></li>
           <li style="--i:1"><a href="das-bin-ich.html" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span data-i18n="about">Das bin ich</span></a></li>
-          <li style="--i:2"><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
-          <li style="--i:3"><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
+          <li style="--i:2"><a href="das-bin-ich.html#lebenslauf"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
+          <li style="--i:3"><a href="mailto:lina-melissa@web.de"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
         </ul>
-        <a class="legal is-disabled" style="--i:4" aria-disabled="true" data-i18n="legal">Impressum &amp; Datenschutz</a>
+        <a class="legal" style="--i:4" href="impressum.html" data-i18n="legal">Impressum &amp; Datenschutz</a>
       </div></div>
     </nav>
   </header>
@@ -959,15 +966,15 @@ html.modal-open { overflow: hidden; }
         <ul>
           <li><a href="test.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-work"/></svg><span data-i18n="feed">Feed</span></a></li>
           <li><a href="das-bin-ich.html" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span data-i18n="about">Das bin ich</span></a></li>
-          <li><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
-          <li><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
+          <li><a href="das-bin-ich.html#lebenslauf"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
+          <li><a href="mailto:lina-melissa@web.de"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
         </ul>
       </nav>
 
       <div class="divider" aria-hidden="true"></div>
 
       <div class="foot">
-        <a class="legal is-disabled" aria-disabled="true" data-i18n="legal">Impressum &amp; Datenschutz</a>
+        <a class="legal" href="impressum.html" data-i18n="legal">Impressum &amp; Datenschutz</a>
         <button class="lang" id="langToggle" type="button" aria-label="Switch to English">
           <span class="is-active" data-lang="de" aria-hidden="true">DE</span>
           <span data-lang="en" aria-hidden="true">EN</span>
@@ -1067,6 +1074,19 @@ html.modal-open { overflow: hidden; }
   /* ---------- Texte (Deutsch / Englisch) ---------- */
   var TEXT = {
     de: {
+      imp_title: "Impressum & Datenschutz – Lina Melissa Arndt",
+      imp_kicker: "Impressum & Datenschutz",
+      imp_h: "Impressum",
+      imp_h_info: "Angaben gemäß § 5 DDG",
+      imp_name: "Lina Melissa Arndt",
+      imp_addr: "[Straße und Hausnummer, PLZ Ort – bitte ergänzen]",
+      imp_mail_l: "E-Mail:",
+      imp_h_ds: "Datenschutz",
+      imp_ds1: "Diese Seite setzt keine Cookies und nutzt keine Analyse- oder Tracking-Dienste. Die Schriften sind direkt eingebunden, es werden keine Daten an Schriften-Server übertragen.",
+      imp_ds2: "Deine Sprachwahl (DE/EN) wird nur in deinem Browser gespeichert (localStorage) und nicht an mich oder Dritte gesendet.",
+      imp_ds3: "Beim Aufruf der Seite verarbeitet der Hosting-Anbieter technisch notwendige Server-Logdaten (z. B. IP-Adresse, Zeitpunkt). Hosting-Anbieter: [bitte ergänzen].",
+      imp_ds4: "Wenn du mir schreibst oder auf LinkedIn klickst, gelten die Datenschutzhinweise des jeweiligen Dienstes. Bei Fragen zu deinen Daten erreichst du mich unter der oben genannten E-Mail-Adresse.",
+      imp_note: "Hinweis: Die Angaben in eckigen Klammern sind Platzhalter und müssen vor der Veröffentlichung ausgefüllt werden.",
       page_title: "Das bin ich – Lina Melissa Arndt",
       h1: "Das bin ich",
       skip: "Zum Inhalt springen",
@@ -1126,6 +1146,19 @@ html.modal-open { overflow: hidden; }
       t9_p: "Ich bin ab sofort verfügbar. <a href=\"mailto:lina-melissa@web.de\">Lass uns sprechen</a>"
     },
     en: {
+      imp_title: "Imprint & Privacy – Lina Melissa Arndt",
+      imp_kicker: "Imprint & Privacy",
+      imp_h: "Imprint",
+      imp_h_info: "Information according to § 5 DDG",
+      imp_name: "Lina Melissa Arndt",
+      imp_addr: "[Street and number, postcode, city – please add]",
+      imp_mail_l: "Email:",
+      imp_h_ds: "Privacy",
+      imp_ds1: "This site sets no cookies and uses no analytics or tracking services. Fonts are embedded directly, so no data is sent to font servers.",
+      imp_ds2: "Your language choice (DE/EN) is stored only in your browser (localStorage) and is not sent to me or to third parties.",
+      imp_ds3: "When you visit the site, the hosting provider processes technically necessary server log data (e.g. IP address, time). Hosting provider: [please add].",
+      imp_ds4: "If you write to me or click LinkedIn, the privacy notices of that service apply. For questions about your data, reach me at the email address above.",
+      imp_note: "Note: The details in square brackets are placeholders and must be filled in before publishing.",
       page_title: "That's me – Lina Melissa Arndt",
       h1: "That's me",
       skip: "Skip to content",
@@ -1206,7 +1239,7 @@ html.modal-open { overflow: hidden; }
   function t(key) { return TEXT[lang][key]; }
   function applyLang() {
     document.documentElement.lang = lang;
-    document.title = t("page_title");
+    document.title = t(document.documentElement.getAttribute("data-title") || "page_title");
     $$("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
     $$("[data-i18n-html]").forEach(function (el) { el.innerHTML = t(el.getAttribute("data-i18n-html")); });
     $$("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
@@ -1268,7 +1301,7 @@ html.modal-open { overflow: hidden; }
 
   /* ---------- Über mich: Fotostapel → Text → Zeitstrahl ---------- */
   var me = $(".me"), stage = $(".me__stage"), track = $(".me__track"), intro = $(".me__intro"), text = $(".me__text");
-  var photos = $$(".me-photo"), timeline = $(".timeline"), ol = $("ol", timeline);
+  var photos = $$(".me-photo"), timeline = $(".timeline"), ol = timeline && $("ol", timeline), hasMe = !!me;
   var STACK_LEN = 1.3;        // Länge der Stapel-Phase in Bildschirmhöhen
   var sideways = 0;           // wie weit der Zeitstrahl seitwärts läuft (px)
   var STACK_ROT = [0, -6, 5, -3, 7, -8, 4, -2, 6, -5, 3, -7];
@@ -1285,14 +1318,17 @@ html.modal-open { overflow: hidden; }
   cv.className = "me-cv";
   var phoneQ = window.matchMedia("(max-width: 900px)");
   function place() {
+    if (!hasMe) { return; }
     if (phoneQ.matches) { if (timeline.parentNode !== cv) { cv.appendChild(timeline); me.after(cv); } }
     else if (timeline.parentNode === cv) { track.appendChild(timeline); cv.remove(); }
   }
 
   // Fortschrittslinie + aktive Stationen
-  var fill = document.createElement("i"); fill.className = "tl-fill"; ol.appendChild(fill);
-  var stations = $$(".station", ol);
+  var fill = document.createElement("i"); fill.className = "tl-fill";
+  if (hasMe) { ol.appendChild(fill); }
+  var stations = hasMe ? $$(".station", ol) : [];
   function cvRender() {
+    if (!hasMe) { return; }
     var r = ol.getBoundingClientRect();
     if (phoneQ.matches) {
       var h = clamp(window.innerHeight * 0.62 - r.top, 0, r.height);
@@ -1307,11 +1343,13 @@ html.modal-open { overflow: hidden; }
   }
 
   function measure() {
+    if (!hasMe) { return; }
     sideways = Math.max(0, track.scrollWidth - stage.clientWidth);
     me.style.height = (stableVH() * (1 + STACK_LEN) + sideways) + "px";
   }
 
   function render() {
+    if (!hasMe) { return; }
     var vh = stableVH();
     var r = me.getBoundingClientRect();
     var scrolled = clamp(-r.top, 0, me.offsetHeight - vh);
@@ -1371,11 +1409,37 @@ html.modal-open { overflow: hidden; }
     loops.forEach(function (v) { io.observe(v); });
   }
 
+  /* ---------- Navigation: jeder Link reagiert immer ---------- */
+  // Zeigt ein Link auf die Seite, auf der man schon ist, scrollt er sanft nach oben (statt neu zu laden).
+  // "#lebenslauf" springt zum Anfang des Zeitstrahls.
+  function toCv() {
+    if (!hasMe) { return false; }
+    var y = phoneQ.matches ? cv.getBoundingClientRect().top + window.scrollY - 70
+                           : me.getBoundingClientRect().top + window.scrollY + stableVH() * STACK_LEN;
+    window.scrollTo({ top: Math.max(0, y), behavior: calm ? "auto" : "smooth" });
+    return true;
+  }
+  function samePage(a) {
+    var here = location.pathname.split("/").pop() || "index.html";
+    return a.protocol === location.protocol && a.pathname.split("/").pop() === here;
+  }
+  $$(".nav a[href], .legal[href]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (a.protocol === "mailto:") { if (menuOpen) { setMenu(false); } return; }
+      if (!samePage(a)) { return; }                       // andere Seite: ganz normal navigieren
+      e.preventDefault();
+      if (menuOpen) { setMenu(false); }
+      if (a.hash === "#lebenslauf" && toCv()) { return; }
+      window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    });
+  });
+
   /* ---------- Start ---------- */
   applyLang();
   layoutMe();
   measureBar(); measureMenu(); updateBar();
   requestAnimationFrame(function () { document.documentElement.classList.add("ready"); });
+  if (location.hash === "#lebenslauf") { window.addEventListener("load", function () { setTimeout(toCv, 60); }); }
 })();
 </script>
 </body>
