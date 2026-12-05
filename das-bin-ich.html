@@ -265,14 +265,17 @@ a { color: inherit; }
   font-size: 12.5px;
   color: #fff;
   cursor: pointer;
+  position: relative;
 }
 .chip:hover { border-color: #fff; }
-.chip .icon { display: none; width: 13px; height: 13px; stroke-width: 2.6; }
+/* Gewählt: weiße Fläche + kleines Häkchen-Abzeichen an der Ecke. Die Chip-Größe ändert sich dabei NICHT
+   (kein Icon im Textfluss, keine fettere Schrift), damit die Hashtags die Navigation nie verschieben. */
+.chip .icon { display: none; position: absolute; left: -5px; top: -6px; width: 16px; height: 16px; padding: 2.5px; border-radius: 50%; background: #111; color: #fff; stroke-width: 3; box-shadow: 0 0 0 1.5px #fff; }
 .chip[aria-pressed="true"] {
   background: #fff;
   border-color: #fff;
   color: #111;
-  font-weight: 700;
+  text-shadow: 0 0 .7px currentColor;
 }
 .chip[aria-pressed="true"] .icon { display: block; }
 
@@ -900,6 +903,9 @@ html.modal-open { overflow: hidden; }
 .page-card .me-kicker { margin: 0; color: #fff; }
 .page-card .page-note { padding-top: 8px; font-size: 13px; color: #5e665d; }
 @media (max-width: 900px) { .content.content--page { padding: 16px 12px 32px; } .page-card { padding: 22px 18px; border-radius: 24px; } }
+
+/* Unsichtbarer Hashtag-Platzhalter in der Seitenleiste: hält den Platz, damit die Navigation exakt wie im Feed sitzt */
+.filter--ghost { visibility: hidden; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -938,10 +944,9 @@ html.modal-open { overflow: hidden; }
         <ul>
           <li style="--i:0"><a href="test.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-work"/></svg><span data-i18n="feed">Feed</span></a></li>
           <li style="--i:1"><a href="das-bin-ich.html" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span data-i18n="about">Das bin ich</span></a></li>
-          <li style="--i:2"><a href="das-bin-ich.html#lebenslauf"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
-          <li style="--i:3"><a href="mailto:lina-melissa@web.de"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
+          <li style="--i:2"><a href="mailto:lina-melissa@web.de"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
         </ul>
-        <a class="legal" style="--i:4" href="impressum.html" data-i18n="legal">Impressum &amp; Datenschutz</a>
+        <a class="legal" style="--i:3" href="impressum.html" data-i18n="legal">Impressum &amp; Datenschutz</a>
       </div></div>
     </nav>
   </header>
@@ -966,10 +971,18 @@ html.modal-open { overflow: hidden; }
         <ul>
           <li><a href="test.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-work"/></svg><span data-i18n="feed">Feed</span></a></li>
           <li><a href="das-bin-ich.html" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span data-i18n="about">Das bin ich</span></a></li>
-          <li><a href="das-bin-ich.html#lebenslauf"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
           <li><a href="mailto:lina-melissa@web.de"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
         </ul>
       </nav>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <!-- Platzhalter für die Hashtags der Feed-Seite: unsichtbar und nicht bedienbar, belegt aber denselben Platz,
+           damit die Navigation hier exakt an derselben Stelle sitzt wie im Feed. -->
+      <div class="filter filter--ghost" aria-hidden="true" inert>
+        <div class="chips" id="chips"></div>
+        <button class="link-btn is-off" type="button" tabindex="-1" data-i18n="reset">zurücksetzen</button>
+      </div>
 
       <div class="divider" aria-hidden="true"></div>
 
@@ -1087,6 +1100,8 @@ html.modal-open { overflow: hidden; }
       imp_ds3: "Beim Aufruf der Seite verarbeitet der Hosting-Anbieter technisch notwendige Server-Logdaten (z. B. IP-Adresse, Zeitpunkt). Hosting-Anbieter: [bitte ergänzen].",
       imp_ds4: "Wenn du mir schreibst oder auf LinkedIn klickst, gelten die Datenschutzhinweise des jeweiligen Dienstes. Bei Fragen zu deinen Daten erreichst du mich unter der oben genannten E-Mail-Adresse.",
       imp_note: "Hinweis: Die Angaben in eckigen Klammern sind Platzhalter und müssen vor der Veröffentlichung ausgefüllt werden.",
+      filter: "Filtern",
+      reset: "zurücksetzen",
       page_title: "Das bin ich – Lina Melissa Arndt",
       h1: "Das bin ich",
       skip: "Zum Inhalt springen",
@@ -1096,7 +1111,6 @@ html.modal-open { overflow: hidden; }
       intro: "<strong>Mediengestalterin Digital &amp; Print</strong> &amp; B.A. <strong class='nw'>UX-Design</strong> Studentin.",
       feed: "Feed",
       about: "Das bin ich",
-      cv: "Bis hierher",
       contact: "Sag hi",
       legal: "Impressum & Datenschutz",
       menu: "Menü",
@@ -1159,6 +1173,8 @@ html.modal-open { overflow: hidden; }
       imp_ds3: "When you visit the site, the hosting provider processes technically necessary server log data (e.g. IP address, time). Hosting provider: [please add].",
       imp_ds4: "If you write to me or click LinkedIn, the privacy notices of that service apply. For questions about your data, reach me at the email address above.",
       imp_note: "Note: The details in square brackets are placeholders and must be filled in before publishing.",
+      filter: "Filter",
+      reset: "reset",
       page_title: "That's me – Lina Melissa Arndt",
       h1: "That's me",
       skip: "Skip to content",
@@ -1168,7 +1184,6 @@ html.modal-open { overflow: hidden; }
       intro: "<strong>Digital and print media designer</strong> &amp; B.A. <strong class='nw'>UX design</strong> student.",
       feed: "Feed",
       about: "That's me",
-      cv: "So far",
       contact: "Say hi",
       legal: "Imprint & Privacy",
       menu: "Menu",
@@ -1234,6 +1249,24 @@ html.modal-open { overflow: hidden; }
   }
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* ---------- Hashtag-Platzhalter in der Seitenleiste (unsichtbar, hält nur den Platz wie im Feed) ---------- */
+  var TAGS = [
+    { de: "#uxui", en: "#uxui" }, { de: "#logo", en: "#logo" }, { de: "#poster", en: "#poster" },
+    { de: "#fotos", en: "#photos" }, { de: "#zeichnungen", en: "#drawings" }, { de: "#print", en: "#print" },
+    { de: "#socialmedia", en: "#socialmedia" }, { de: "#journal", en: "#journal" }, { de: "#animation", en: "#animation" }
+  ];
+  function renderGhostChips() {
+    var box = $("#chips");
+    if (!box) { return; }
+    box.innerHTML = "";
+    TAGS.forEach(function (tag) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.tabIndex = -1;
+      b.appendChild(document.createTextNode(tag[lang]));
+      box.appendChild(b);
+    });
+  }
+
   /* ---------- Sprache ---------- */
   var lang = store("lang") || ((navigator.language || "de").toLowerCase().indexOf("de") === 0 ? "de" : "en");
   function t(key) { return TEXT[lang][key]; }
@@ -1246,6 +1279,7 @@ html.modal-open { overflow: hidden; }
     $$("[data-i18n-alt]").forEach(function (el) { el.setAttribute("alt", t(el.getAttribute("data-i18n-alt"))); });
     $$(".lang span").forEach(function (s) { s.classList.toggle("is-active", s.getAttribute("data-lang") === lang); });
     $$(".lang").forEach(function (b) { b.setAttribute("aria-label", t("lang_switch")); });
+    renderGhostChips();
   }
   $$(".lang").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -1411,14 +1445,6 @@ html.modal-open { overflow: hidden; }
 
   /* ---------- Navigation: jeder Link reagiert immer ---------- */
   // Zeigt ein Link auf die Seite, auf der man schon ist, scrollt er sanft nach oben (statt neu zu laden).
-  // "#lebenslauf" springt zum Anfang des Zeitstrahls.
-  function toCv() {
-    if (!hasMe) { return false; }
-    var y = phoneQ.matches ? cv.getBoundingClientRect().top + window.scrollY - 70
-                           : me.getBoundingClientRect().top + window.scrollY + stableVH() * STACK_LEN;
-    window.scrollTo({ top: Math.max(0, y), behavior: calm ? "auto" : "smooth" });
-    return true;
-  }
   function samePage(a) {
     var here = location.pathname.split("/").pop() || "index.html";
     return a.protocol === location.protocol && a.pathname.split("/").pop() === here;
@@ -1429,7 +1455,6 @@ html.modal-open { overflow: hidden; }
       if (!samePage(a)) { return; }                       // andere Seite: ganz normal navigieren
       e.preventDefault();
       if (menuOpen) { setMenu(false); }
-      if (a.hash === "#lebenslauf" && toCv()) { return; }
       window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
     });
   });
@@ -1439,7 +1464,6 @@ html.modal-open { overflow: hidden; }
   layoutMe();
   measureBar(); measureMenu(); updateBar();
   requestAnimationFrame(function () { document.documentElement.classList.add("ready"); });
-  if (location.hash === "#lebenslauf") { window.addEventListener("load", function () { setTimeout(toCv, 60); }); }
 })();
 </script>
 </body>
