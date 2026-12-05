@@ -76,7 +76,11 @@ body {
   line-height: 1.5;
   color: var(--ink);
   background-color: var(--bg);
-  /* Bullet-Journal Dot-Grid */
+}
+
+/* Bullet-Journal Dot-Grid: fester Layer im Viewport, bleibt beim Scrollen komplett starr */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.3px);
   background-size: 20px 20px;
 }
