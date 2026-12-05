@@ -616,10 +616,6 @@ html.modal-open { overflow: hidden; }
 @keyframes sheet-in { from { transform: translateY(100%); } }
 
 /* ---------- Nicht klickbare Menüpunkte (Seiten noch nicht fertig) ---------- */
-.is-disabled { cursor: default; }
-.nav a.is-disabled:hover { background: none; color: var(--side-soft); }
-.nav a.is-disabled[aria-current="page"]:hover { color: #fff; }
-.legal.is-disabled:hover { color: var(--side-soft); }
 
 /* =========================================================
    MOBILE (unter 900 px): kompakter Header, Filterleiste, 2 Spalten
@@ -783,10 +779,10 @@ html.modal-open { overflow: hidden; }
         <ul>
           <li style="--i:0"><a href="test.html" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-work"/></svg><span data-i18n="feed">Feed</span></a></li>
           <li style="--i:1"><a href="das-bin-ich.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span data-i18n="about">Das bin ich</span></a></li>
-          <li style="--i:2"><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
-          <li style="--i:3"><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
+          <li style="--i:2"><a href="das-bin-ich.html#lebenslauf"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
+          <li style="--i:3"><a href="mailto:lina-melissa@web.de"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
         </ul>
-        <a class="legal is-disabled" style="--i:4" aria-disabled="true" data-i18n="legal">Impressum &amp; Datenschutz</a>
+        <a class="legal" style="--i:4" href="impressum.html" data-i18n="legal">Impressum &amp; Datenschutz</a>
       </div></div>
     </nav>
   </header>
@@ -819,9 +815,9 @@ html.modal-open { overflow: hidden; }
         <ul>
           <li><a href="test.html" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-work"/></svg><span data-i18n="feed">Feed</span></a></li>
           <li><a href="das-bin-ich.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span data-i18n="about">Das bin ich</span></a></li>
-          <li><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
+          <li><a href="das-bin-ich.html#lebenslauf"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span data-i18n="cv">Bis hierher</span></a></li>
           <!-- Auf der Kontakt-Seite stehen E-Mail und LinkedIn -->
-          <li><a class="is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
+          <li><a href="mailto:lina-melissa@web.de"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
         </ul>
       </nav>
 
@@ -837,7 +833,7 @@ html.modal-open { overflow: hidden; }
 
       <div class="foot">
         <!-- EINE gemeinsame Seite für Impressum und Datenschutz -->
-        <a class="legal is-disabled" aria-disabled="true" data-i18n="legal">Impressum &amp; Datenschutz</a>
+        <a class="legal" href="impressum.html" data-i18n="legal">Impressum &amp; Datenschutz</a>
         <button class="lang" id="langToggle" type="button" aria-label="Switch to English">
           <span class="is-active" data-lang="de" aria-hidden="true">DE</span>
           <span data-lang="en" aria-hidden="true">EN</span>
@@ -1736,6 +1732,19 @@ html.modal-open { overflow: hidden; }
   window.addEventListener("resize", function () {
     if (!menuOpen) { return; }
     if (window.innerWidth > 900) { setMenu(false); } else { measureMenu(); }
+  });
+
+  // Navigation: Zeigt ein Link auf die Seite, auf der man schon ist (Feed), scrollt er sanft nach oben statt neu zu laden.
+  $$(".nav a[href], .legal[href]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      if (menuOpen) { setMenu(false); }                       // Menü schließen, auch bei normaler Navigation
+    });
+    if (a.getAttribute("aria-current") === "page") {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      });
+    }
   });
 
   // Avatar im Mobile-Header: fehlt profilbild.jpg, bleibt das Kürzel "LA"
