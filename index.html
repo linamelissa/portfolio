@@ -741,6 +741,23 @@ html.modal-open { overflow: hidden; }
   .mbar *, .mbar { transition: none; }
   .m-menu, .m-menu *, .mbar-spacer, .stamp, .sort-btn { transition: none !important; }
 }
+/* ---------- Eigener Cursor (nur Maus, nur ohne reduzierte Bewegung) ---------- */
+#cur { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .15s; --c1: #141414; --c2: #322F28; }
+#cur[data-tone="light"] { --c1: #FFFFFF; --c2: #F7F2DF; }
+#cur.is-on { opacity: 1; }
+#cur svg { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; overflow: visible; pointer-events: none; }
+#cur .c-dot, #cur .c-ring, #cur .c-burst { opacity: 0; transform-origin: 24px 24px; }
+#cur .c-dot { fill: var(--c1); opacity: 1; transition: opacity .12s, transform .14s; }
+#cur .c-ring path, #cur .c-ring circle { fill: none; stroke: var(--c1); stroke-width: 1.5; stroke-linecap: round; }
+#cur .c-ring circle + circle { stroke: var(--c2); stroke-width: 1.2; }
+#cur .c-ring { transform: scale(.6); transition: opacity .14s, transform .18s cubic-bezier(.3,1.4,.5,1); }
+#cur.is-link .c-dot { opacity: 0; transform: scale(.4); }
+#cur.is-link .c-ring { opacity: 1; transform: scale(1); }
+#cur .c-burst line { stroke: var(--c1); stroke-width: 1.3; stroke-linecap: round; }
+#cur .c-burst.go { animation: cburst .42s ease-out forwards; }
+@keyframes cburst { 0% { opacity: 1; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.18); } }
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { #cur { display: none !important; } }
 </style>
 </head>
 <body>
@@ -1802,6 +1819,83 @@ html.modal-open { overflow: hidden; }
   applySort(false);
   requestAnimationFrame(function () { document.documentElement.classList.add("ready"); });
   if (typeof measureBar === "function") { measureBar(); }
+})();
+</script>
+  <script>
+/* Eigener Cursor: kleiner Punkt, bei Links ein Doppelkreis, beim Klick feine Striche. Farbe passt sich dem Hintergrund an. */
+(function () {
+  "use strict";
+  var mq = window.matchMedia;
+  if (!mq || !mq("(hover: hover) and (pointer: fine)").matches || mq("(prefers-reduced-motion: reduce)").matches) { return; }
+  var NS = "http://www.w3.org/2000/svg", root = document.documentElement;
+  var cur = document.createElement("div");
+  cur.id = "cur"; cur.setAttribute("aria-hidden", "true"); cur.dataset.tone = "dark";
+  var burst = "";
+  var L = [[9,17],[9.5,16],[9,17.5],[9.5,16.5],[9,17],[9.5,16],[9,17.5],[9.5,16.5]];
+  for (var i = 0; i < 8; i++) {
+    var a = i * Math.PI / 4 + 0.08, c = Math.cos(a), s = Math.sin(a);
+    burst += '<line x1="' + (24 + c * L[i][0]).toFixed(1) + '" y1="' + (24 + s * L[i][0]).toFixed(1) + '" x2="' + (24 + c * L[i][1]).toFixed(1) + '" y2="' + (24 + s * L[i][1]).toFixed(1) + '"/>';
+  }
+  cur.innerHTML = '<svg viewBox="0 0 48 48">' +
+    '<path class="c-dot" d="M24 20.6c2 -.1 3.6 1.4 3.5 3.5c-.1 2 -1.5 3.5 -3.6 3.4c-2 .1 -3.5 -1.5 -3.4 -3.5c0 -2 1.5 -3.4 3.5 -3.4z"/>' +
+    '<g class="c-ring"><path d="M24 11.8c6.8 -.2 12.4 5.3 12.2 12.1c-.2 6.8 -5.6 12.2 -12.2 12.2c-6.8 -.1 -12.3 -5.5 -12.1 -12.3c.1 -6.6 5.5 -12 12.1 -12z"/>' +
+    '<path d="M24.4 14.6c5.3 .1 9.6 4.4 9.4 9.7c-.1 5.2 -4.5 9.4 -9.8 9.3c-5.2 -.1 -9.4 -4.4 -9.3 -9.7c.1 -5.1 4.4 -9.4 9.7 -9.3z" transform="rotate(14 24 24)"/></g>' +
+    '<g class="c-burst">' + burst + '</g></svg>';
+  document.body.appendChild(cur);
+  var dot = cur.querySelector(".c-dot"), bEl = cur.querySelector(".c-burst");
+  var SEL = "a, button, [role=button], .fan, .pdfchip, .me-btn, .chip, .pill, summary, label, select, input[type=submit]";
+  var cv = document.createElement("canvas"); cv.width = cv.height = 1;
+  var cx = cv.getContext("2d", { willReadFrequently: true }), lastSample = 0, tone = "dark";
+
+  function lum(rgb) { return (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255; }
+  function parse(s) {
+    var m = s && s.match(/rgba?\(([^)]+)\)/); if (!m) { return null; }
+    var p = m[1].split(/[ ,\/]+/).map(parseFloat); return (p.length > 3 && p[3] < 0.1) ? null : p;
+  }
+  function toneAt(el, x, y) {
+    if (el && (el.tagName === "IMG" || el.tagName === "VIDEO")) {
+      var t = performance.now();
+      if (t - lastSample > 100) {
+        lastSample = t;
+        try {
+          var r = el.getBoundingClientRect(), w = el.naturalWidth || el.videoWidth || r.width, h = el.naturalHeight || el.videoHeight || r.height;
+          var fit = getComputedStyle(el).objectFit === "cover" ? Math.max(r.width / w, r.height / h) : Math.min(r.width / w, r.height / h);
+          var sx = (x - r.left - (r.width - w * fit) / 2) / fit, sy = (y - r.top - (r.height - h * fit) / 2) / fit;
+          cx.drawImage(el, sx, sy, 1, 1, 0, 0, 1, 1);
+          var d = cx.getImageData(0, 0, 1, 1).data; return lum(d) > 0.55 ? "dark" : "light";
+        } catch (e) { /* fremde Quelle -> Standard */ }
+      }
+      return tone;
+    }
+    for (var n = el; n && n.nodeType === 1; n = n.parentNode) {
+      var cs = getComputedStyle(n), p = parse(cs.backgroundColor);
+      if (p) { return lum(p) > 0.55 ? "dark" : "light"; }
+      if (cs.backgroundImage && cs.backgroundImage !== "none" && n !== root && n !== document.body) { break; }
+    }
+    return "dark";
+  }
+  var px = 0, py = 0, tick = false, over = null;
+  function setTone(t) { if (t !== tone) { tone = t; cur.dataset.tone = t; } }
+  function update() {
+    tick = false;
+    var el = over; if (!el) { return; }
+    cur.classList.toggle("is-link", !!(el.closest && el.closest(SEL)));
+    setTone(toneAt(el, px, py));
+  }
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") { return; }
+    px = e.clientX; py = e.clientY; over = e.target;
+    cur.style.transform = "translate3d(" + px + "px," + py + "px,0)";      // direkt, ohne Verzögerung
+    if (!cur.classList.contains("is-on")) { cur.classList.add("is-on"); root.classList.add("has-cursor"); }
+    if (!tick) { tick = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  document.addEventListener("mousedown", function () {
+    bEl.classList.remove("go"); void bEl.getBoundingClientRect(); bEl.classList.add("go");
+  });
+  bEl.addEventListener("animationend", function () { bEl.classList.remove("go"); });
+  root.addEventListener("mouseleave", function () { cur.classList.remove("is-on"); });
+  root.addEventListener("mouseenter", function () { cur.classList.add("is-on"); });
+  window.addEventListener("blur", function () { cur.classList.remove("is-on"); });
 })();
 </script>
 </body>
