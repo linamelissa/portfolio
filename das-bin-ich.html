@@ -73,7 +73,11 @@ body {
   line-height: 1.5;
   color: var(--ink);
   background-color: var(--bg);
-  /* Bullet-Journal Dot-Grid */
+}
+
+/* Bullet-Journal Dot-Grid: fester Layer im Viewport, bleibt beim Scrollen komplett starr */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.3px);
   background-size: 20px 20px;
 }
@@ -777,12 +781,16 @@ html.modal-open { overflow: hidden; }
 .me__next { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 13px; color: var(--ink-soft); }
 .me__next::after { content: "→"; animation: me-nudge 1.6s ease-in-out infinite; }
 @keyframes me-nudge { 50% { transform: translateX(5px); } }
-.me-hero-photo {
-  position: absolute; top: -44px; right: -26px; width: 86px; aspect-ratio: 4 / 5; margin: 0;
-  border-radius: 12px; overflow: hidden; transform: rotate(6deg); background: #d8ddd5;
-  box-shadow: 0 0 0 4px #fff, 0 14px 26px -14px rgba(0, 0, 0, .5);
+/* kleine, schwebende Fotos rund um die Hero-Karte */
+.me-floaters { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.me-ph {
+  --r: 0deg; position: absolute; left: var(--x); top: var(--y); width: clamp(86px, 8.6vw, 132px); aspect-ratio: 4 / 5; margin: 0;
+  translate: -50% -50%; rotate: var(--r); border-radius: 12px; overflow: hidden; background: #d8ddd5;
+  box-shadow: 0 0 0 4px #fff, 0 16px 28px -16px rgba(0, 0, 0, .5); animation: me-bob 7s ease-in-out infinite; animation-delay: var(--d, 0s);
 }
-.me-hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.me-ph--main { width: clamp(104px, 10.5vw, 160px); }
+.me-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@keyframes me-bob { 50% { transform: translateY(-7px); } }
 
 .me-btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .me-btn {
@@ -853,7 +861,11 @@ html.modal-open { overflow: hidden; }
 .fan__badge { position: absolute; right: -9px; bottom: -9px; z-index: 40; padding: 2px 7px; border-radius: 999px; background: var(--side-bg); border: 1.5px solid #fff; color: #fff; font: 700 11px/1.3 var(--font-body); transition: opacity .25s ease; }
 
 /* aufgefächert: JS setzt --ox / --oy / --or je Element (radial um die Mausposition), die Elemente werden leicht transparent */
-.fan.is-open .fan__item { opacity: .86; transform: translate(var(--ox), var(--oy)) rotate(var(--or)) scale(1.22); }
+.fan.is-open .fan__item { opacity: .93; transform: translate(var(--ox), var(--oy)) rotate(var(--or)) scale(var(--os, 2)); box-shadow: 0 0 0 2px #fff, 0 14px 26px -12px rgba(0, 0, 0, .5); }
+/* einzelnes Foto beim Hovern: ein Stück nach vorn, gerade, voll sichtbar */
+.fan.is-open .fan__item:hover { z-index: 80; opacity: 1; transform: translate(var(--ox), var(--oy)) rotate(0deg) scale(calc(var(--os, 2) * 1.14)); transition-delay: 0s; transition-duration: .3s; }
+/* unsichtbarer Fangbereich: der Fächer schließt sich nicht, wenn die Maus zwischen zwei Fotos durchfährt */
+.fan.is-open::before { content: ""; position: absolute; inset: -70px; }
 .fan.is-open .fan__badge { opacity: 0; }
 
 /* Notizzettel: heller Zettel mit Tape, erscheint beim Auffächern */
@@ -863,7 +875,6 @@ html.modal-open { overflow: hidden; }
   opacity: 0; pointer-events: none; transform: rotate(-3deg) translateY(8px) scale(.96); transition: opacity .35s ease .12s, transform .5s cubic-bezier(.22, 1, .36, 1) .12s;
 }
 .fan.is-open .fan__note { opacity: 1; transform: rotate(-3deg); }
-.fan__note.is-left { left: auto; right: calc(100% + 18px); }
 .fan__note p { margin: 0; font: 700 15px/1.3 var(--font-display); color: var(--ink); letter-spacing: .005em; }
 .fan__note .tape { position: absolute; top: -9px; left: 50%; width: 54px; height: 16px; margin-left: -27px; transform: rotate(-4deg); background: rgba(255, 255, 255, .6); box-shadow: 0 0 0 1px rgba(0, 0, 0, .06); }
 
@@ -895,7 +906,13 @@ html.modal-open { overflow: hidden; }
   .me__intro { height: auto; padding: 36px 14px 8px; }
   .me__text { padding: 24px 18px 20px; border-radius: 24px; width: 100%; }
   .me__text .me-btn { padding: 10px 16px; font-size: 13.5px; }
-  .me-hero-photo { width: 64px; top: -34px; right: -4px; }
+  .me__intro { padding: 96px 14px 100px; }
+  .me-ph { width: 66px; } .me-ph--main { width: 78px; }
+  .me-ph:nth-child(1) { --x: 20% !important; --y: 50px !important; }
+  .me-ph:nth-child(4) { --x: 80% !important; --y: 52px !important; }
+  .me-ph:nth-child(2) { --x: 24% !important; --y: calc(100% - 48px) !important; }
+  .me-ph:nth-child(5) { --x: 76% !important; --y: calc(100% - 50px) !important; }
+  .me-ph:nth-child(3), .me-ph:nth-child(6) { display: none; }
 
   .me-cv { padding: 30px 16px 40px; }
   .me-cv .timeline { display: block; height: auto; padding: 0; }
@@ -916,12 +933,12 @@ html.modal-open { overflow: hidden; }
   .me-cv .station__card p { font-size: 13px; }
   .me-cv .station__card time { font-size: 12px; }
   .me-cv .station__media { top: -30px; right: -6px; gap: 8px; }
-  .fan__note { width: 150px; left: auto; right: 0; top: 96px; }
+  .fan__note { width: 150px; }
 }
 
 /* Wer Bewegung reduziert: kein Nudge, kein Gleiten – die Stapel öffnen sich trotzdem, nur ohne Übergang */
 @media (prefers-reduced-motion: reduce) {
-  .me__next::after { animation: none; }
+  .me__next::after, .me-ph { animation: none; }
   .station__card, .me-cv .station__card, .me-btn, .fan__item, .fan__note, .pdfprev, .pdfchip { transition: none; }
 }
 
@@ -1070,6 +1087,15 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
           <div class="me__track">
 
             <div class="me__intro">
+              <div class="me-floaters" aria-hidden="true">
+                <figure class="me-ph me-ph--main" style="--x:11%;--y:23%;--r:-7deg;--d:1.5s"><img src="feed/ich3.jpg" alt="" loading="lazy"></figure>
+                <figure class="me-ph" style="--x:13%;--y:74%;--r:5deg;--d:0s"><img src="feed/freunde.jpg" alt="" loading="lazy"></figure>
+                <figure class="me-ph" style="--x:50%;--y:9%;--r:-2deg;--d:2.5s"><img src="feed/kassel1.JPEG" alt="" loading="lazy"></figure>
+                <figure class="me-ph" style="--x:89%;--y:24%;--r:6deg;--d:1s"><img src="feed/ich4.JPEG" alt="" loading="lazy"></figure>
+                <figure class="me-ph" style="--x:88%;--y:75%;--r:-5deg;--d:3s"><img src="feed/familie.jpg" alt="" loading="lazy"></figure>
+                <figure class="me-ph" style="--x:62%;--y:87%;--r:3deg;--d:2s"><img src="feed/ich2.jpeg" alt="" loading="lazy"></figure>
+              </div>
+
 
               <div class="me__text">
                 <p class="me-kicker" data-i18n="me_kicker">Über mich</p>
@@ -1278,7 +1304,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       ba_s: "DIPLOMA University · distance learning"
     }
   };
-  /* ---------- Hilfsfunktionen ---------- */
+/* ---------- Hilfsfunktionen ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -1373,6 +1399,10 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   var photo = $("#photo"), pimg = $("img", photo);
   pimg.addEventListener("error", function () { photo.classList.add("no-photo"); });
   if (pimg.complete && pimg.naturalWidth === 0) { photo.classList.add("no-photo"); }
+  $$(".me-floaters img").forEach(function (im) {     // fehlt eine Datei, verschwindet nur dieses Foto
+    im.addEventListener("error", function () { im.parentNode.hidden = true; });
+  });
+
   /* ---------- Kritzeleien: leichter Parallax (fest im Bild, bewegen sich beim Scrollen etwas mit) ---------- */
   var doodles = $$(".doodle");
   function updateDoodles() {
@@ -1448,34 +1478,70 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   function openFan(fan, cx, cy) {
     fans.forEach(function (f) { if (f !== fan) { closeFan(f); } });
     clearTimeout(closeTimers.get(fan));
-    var fr = fan.getBoundingClientRect(), L = limits();
-    var mx = cx - fr.left, my = cy - fr.top;                       // Mauspunkt, gemessen von der Ecke des Stapels
+    var fr = fan.getBoundingClientRect(), L = limits(), phone = phoneQ.matches;
     var items = $$(".fan__item", fan), n = items.length;
-    var W = fr.width * 1.22, H = fr.height * 1.22;
-    // Ringe um den Mauspunkt: 6 Elemente innen, bis zu 8 außen
-    var rings = [[6, 92], [8, 168], [8, 244]], k = 0;
+    var s = phone ? 1.5 : 2.1;                                       // Vergrößerung im aufgefächerten Zustand
+    var W = fr.width * s, H = fr.height * s;
+    fan.style.setProperty("--os", s);
+    // 1) Startpositionen: Ringe um den Mauspunkt (innen wenige, außen mehr), horizontal etwas gestreckt
+    var rings = phone ? [[4, 112], [6, 212], [8, 305]] : [[5, 175], [7, 335], [9, 485]];
+    var P = [], k = 0;
     rings.forEach(function (rg, ri) {
       var cnt = Math.min(rg[0], n - k);
       for (var q = 0; q < cnt; q++, k++) {
         var ang = (-90 + (360 / cnt) * q + (ri % 2) * (180 / Math.max(cnt, 1))) * Math.PI / 180;
-        var tx = mx + Math.cos(ang) * rg[1], ty = my + Math.sin(ang) * rg[1] * 0.92;
-        var ax = clamp(fr.left + tx, L.l + W / 2, L.r - W / 2), ay = clamp(fr.top + ty, L.t + H / 2, L.b - H / 2);
-        var it = items[k];
-        it.style.setProperty("--ox", (ax - fr.left - fr.width / 2) + "px");
-        it.style.setProperty("--oy", (ay - fr.top - fr.height / 2) + "px");
-        it.style.setProperty("--or", ((k % 2 ? 1 : -1) * (3 + (k * 7) % 9)) + "deg");
+        P.push({ x: cx + Math.cos(ang) * rg[1] * (phone ? 1 : 1.3), y: cy + Math.sin(ang) * rg[1] * 0.92 });
       }
+    });
+    // 2) Entzerren: Fotos dürfen sich höchstens leicht berühren, bleiben aber im sichtbaren Bereich
+    function keep(p) { p.x = clamp(p.x, L.l + W / 2, L.r - W / 2); p.y = clamp(p.y, L.t + H / 2, L.b - H / 2); }
+    P.forEach(keep);
+    for (var it = 0; it < 80; it++) {
+      var moved = false;
+      for (var i = 0; i < P.length; i++) {
+        for (var m = i + 1; m < P.length; m++) {
+          var dx = P[m].x - P[i].x, dy = P[m].y - P[i].y;
+          var ox = W * 0.92 - Math.abs(dx), oy = H * 0.92 - Math.abs(dy);
+          if (ox > 0 && oy > 0) {
+            moved = true;
+            if (ox < oy) { var sx = (dx || (m % 2 ? 1 : -1)) > 0 ? 1 : -1; P[i].x -= sx * ox / 2; P[m].x += sx * ox / 2; }
+            else { var sy = (dy || (m % 2 ? 1 : -1)) > 0 ? 1 : -1; P[i].y -= sy * oy / 2; P[m].y += sy * oy / 2; }
+          }
+        }
+      }
+      P.forEach(keep);
+      if (!moved) { break; }
+    }
+    P.forEach(function (p, q) {
+      var el = items[q];
+      el.style.setProperty("--ox", (p.x - fr.left - fr.width / 2) + "px");
+      el.style.setProperty("--oy", (p.y - fr.top - fr.height / 2) + "px");
+      el.style.setProperty("--or", ((q % 2 ? 1 : -1) * (1.5 + (q * 5) % 4)) + "deg");
     });
     fan.classList.add("is-open");
     fan.setAttribute("aria-expanded", "true");
     var st = fan.closest(".station"); if (st) { st.classList.add("has-open"); }
-    // Notizzettel: passt er rechts nicht mehr in die Bühne, wandert er auf die linke Seite
+    // 3) Notizzettel: dorthin, wo er am wenigsten Foto verdeckt (am liebsten ganz daneben)
     var note = $(".fan__note", fan);
     if (note) {
-      note.classList.remove("is-left"); note.style.marginTop = "";
-      var nr = note.getBoundingClientRect();
-      if (nr.right > L.r) { note.classList.add("is-left"); nr = note.getBoundingClientRect(); }
-      if (nr.bottom > L.b) { note.style.marginTop = (L.b - nr.bottom) + "px"; }
+      var nw = note.offsetWidth, nh = note.offsetHeight, best = null;
+      for (var yy = L.t; yy <= L.b - nh; yy += 30) {
+        for (var xx = L.l; xx <= L.r - nw; xx += 30) {
+          var cover = 0;
+          for (var u = 0; u < P.length; u++) {
+            var cw = Math.min(xx + nw, P[u].x + W / 2) - Math.max(xx, P[u].x - W / 2);
+            var ch = Math.min(yy + nh, P[u].y + H / 2) - Math.max(yy, P[u].y - H / 2);
+            if (cw > 0 && ch > 0) { cover += cw * ch; }
+          }
+          var dist = Math.hypot(xx + nw / 2 - cx, yy + nh / 2 - cy);
+          var score = cover * 1000 + dist;
+          if (!best || score < best.score) { best = { x: xx, y: yy, score: score }; }
+        }
+      }
+      if (best) {
+        note.style.left = (best.x - fr.left) + "px";
+        note.style.top = (best.y - fr.top) + "px";
+      }
     }
     $$("video", fan).forEach(function (v) { var p = v.play(); if (p && p.catch) { p.catch(function () {}); } });
   }
@@ -1485,17 +1551,20 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
     fan.setAttribute("aria-expanded", "false");
     var st = fan.closest(".station"); if (st) { st.classList.remove("has-open"); }
     $$("video", fan).forEach(function (v) { v.pause(); });
+    var nt = $(".fan__note", fan);
+    if (nt) { setTimeout(function () { if (!fan.classList.contains("is-open")) { nt.style.left = ""; nt.style.top = ""; } }, 600); }
   }
   fans.forEach(function (fan) {
     fan.addEventListener("pointerdown", function (e) { lastPointer = e.pointerType; });
     fan.addEventListener("pointerenter", function (e) {
       if (e.pointerType === "touch") { return; }
+      if (fan.classList.contains("is-open")) { clearTimeout(closeTimers.get(fan)); return; }   // kein Neuordnen, wenn man zwischen Fotos wechselt
       openFan(fan, e.clientX, e.clientY);
     });
     fan.addEventListener("pointerleave", function (e) {
       if (e.pointerType === "touch") { return; }
       clearTimeout(closeTimers.get(fan));
-      closeTimers.set(fan, setTimeout(function () { closeFan(fan); }, 240));      // kurze Gnadenfrist für Lücken zwischen den Elementen
+      closeTimers.set(fan, setTimeout(function () { closeFan(fan); }, 500));      // kurze Gnadenfrist für Lücken zwischen den Elementen
     });
     fan.addEventListener("click", function (e) {
       if (!fan.classList.contains("is-open")) {
