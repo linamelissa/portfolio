@@ -795,13 +795,13 @@ html.modal-open { overflow: hidden; }
 }
 .me__intro:not(.is-settled) .me-ph { animation: none; }
 .me-ph:nth-child(1) { --sr: -2deg; z-index: 7; }
-.me-ph:nth-child(2) { --sr: 5deg; --sx: -10px; --sy: 6px; z-index: 6; }
-.me-ph:nth-child(3) { --sr: -6deg; --sx: 9px; --sy: -5px; z-index: 5; }
-.me-ph:nth-child(4) { --sr: 4deg; --sx: -6px; --sy: -8px; z-index: 4; }
-.me-ph:nth-child(5) { --sr: -4deg; --sx: 10px; --sy: 8px; z-index: 3; }
-.me-ph:nth-child(6) { --sr: 7deg; --sx: -3px; --sy: 10px; z-index: 2; }
-.me-ph:nth-child(n+7) { --sr: 3deg; --sx: 4px; --sy: -3px; z-index: 1; }
-.me-ph:nth-child(8) { --sr: -5deg; --sx: -7px; --sy: 5px; } .me-ph:nth-child(10) { --sr: 6deg; --sx: 6px; --sy: 7px; } .me-ph:nth-child(12) { --sr: -3deg; --sx: -5px; --sy: -6px; }
+.me-ph:nth-child(2) { --sr: 9deg; --sx: -26px; --sy: 12px; --wx: -5px; --wy: 3px; --wr: -2deg; z-index: 6; }
+.me-ph:nth-child(3) { --sr: -10deg; --sx: 28px; --sy: -10px; --wx: 5px; --wy: -3px; --wr: 2deg; z-index: 5; }
+.me-ph:nth-child(4) { --sr: 14deg; --sx: -12px; --sy: -22px; z-index: 4; }
+.me-ph:nth-child(5) { --sr: -15deg; --sx: 14px; --sy: 22px; z-index: 3; }
+.me-ph:nth-child(6) { --sr: 19deg; --sx: -4px; --sy: 28px; z-index: 2; }
+.me-ph:nth-child(n+7) { --sr: 22deg; --sx: 6px; --sy: -6px; z-index: 1; }
+.me-ph:nth-child(8) { --sr: -24deg; --sx: -7px; --sy: 5px; } .me-ph:nth-child(10) { --sr: 26deg; --sx: 6px; --sy: 7px; } .me-ph:nth-child(12) { --sr: -20deg; --sx: -5px; --sy: -6px; }
 .me__hint { position: absolute; left: 50%; bottom: 8vh; z-index: 3; translate: -50% 0; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-soft); opacity: var(--h, 0); pointer-events: none; }
 .me__hint::after { content: "↓"; font-size: 18px; animation: me-down 1.6s ease-in-out infinite; }
 @keyframes me-down { 50% { transform: translateY(5px); } }
@@ -1016,6 +1016,13 @@ html.modal-open { overflow: hidden; }
 .me-ph.is-ph { background: #dfe8dc; }
 .me-ph.is-ph img { visibility: hidden; }
 .me-ph.is-ph::after { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%232f5435' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='13' width='32' height='24' rx='4'/%3E%3Ccircle cx='24' cy='25' r='6'/%3E%3Cpath d='M18 13l2-4h8l2 4'/%3E%3C/svg%3E") center / 38% no-repeat; opacity: .6; }
+
+/* Am Start: Der Stapel „atmet“ leicht, damit man sieht, dass da mehr Fotos liegen */
+.me-ph:nth-child(1) { --wx: 0px; --wy: -8px; --wr: 1.5deg; }
+@keyframes me-shuffle { 50% { transform: translate(var(--wx, 6px), var(--wy, -4px)) rotate(var(--wr, 2deg)); } }
+.me__intro.is-stack .me-ph { animation: me-shuffle 3.2s ease-in-out infinite; animation-delay: calc(var(--d, 0s) * -1); cursor: pointer; }
+.me__intro.is-stack { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .me__intro.is-stack .me-ph { animation: none; } }
 /* ---------- Eigener Cursor (nur Maus, nur ohne reduzierte Bewegung) ---------- */
 #cur { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .15s; --c1: #141414; --c2: #322F28; }
 #cur[data-tone="light"] { --c1: #FFFFFF; --c2: #F7F2DF; }
@@ -1517,6 +1524,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 
 
 
+
   /* ---------- Hilfsfunktionen ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -1680,6 +1688,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
     intro.style.setProperty("--c", c.toFixed(4));
     intro.style.setProperty("--h", clamp(1 - p * 5, 0, 1).toFixed(3));
     intro.classList.toggle("is-settled", p >= 0.999);
+    intro.classList.toggle("is-stack", p < 0.02 && !calm);
     intro.classList.toggle("is-card", c > 0.6);
   }
   function measure() {
@@ -1711,6 +1720,10 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
     window.scrollTo({ top: window.scrollY + (target - sc), behavior: "smooth" });
   }
   if (hasMe) {
+    intro.addEventListener("click", function () {      // Klick auf den Stapel startet das Auffächern
+      if (!intro.classList.contains("is-stack")) { return; }
+      window.scrollTo({ top: window.scrollY + introLen, behavior: "smooth" });
+    });
     window.addEventListener("scroll", function () {
       var y = window.scrollY; if (y !== lastY) { dir = y > lastY ? 1 : -1; } lastY = y;
       clearTimeout(snapT); snapT = setTimeout(snapCheck, 140);
