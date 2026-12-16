@@ -774,7 +774,9 @@ html.modal-open { overflow: hidden; }
   position: relative; z-index: 2; width: min(620px, 86%); padding: 30px 32px 26px; border-radius: 28px;
   background: rgba(250, 250, 247, .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .3), 0 0 0 1px rgba(0, 0, 0, .05); text-align: center;
+  opacity: var(--c, 1); transform: translateY(calc((1 - var(--c, 1)) * 40px)) scale(calc(.8 + .2 * var(--c, 1)));
 }
+.me__intro:not(.is-card) .me__text { pointer-events: none; }
 .me__text h2 { margin: 12px 0 14px; font: 700 clamp(28px, 3.4vw, 46px)/1.1 var(--font-display); letter-spacing: .005em; color: var(--ink); }
 .me__text p { margin: 0 0 18px; color: var(--ink-soft); font-size: clamp(14.5px, 1.2vw, 16.5px); line-height: 1.55; }
 .me__text .me-kicker { margin: 0; color: #fff; }
@@ -784,10 +786,25 @@ html.modal-open { overflow: hidden; }
 /* kleine, schwebende Fotos rund um die Hero-Karte */
 .me-floaters { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .me-ph {
-  --r: 0deg; position: absolute; left: var(--x); top: var(--y); width: clamp(86px, 8.6vw, 132px); aspect-ratio: 4 / 5; margin: 0;
-  translate: -50% -50%; rotate: var(--r); border-radius: 12px; overflow: hidden; background: #d8ddd5;
+  --r: 0deg; --e: 1; --sr: 0deg; --sx: 0px; --sy: 0px; position: absolute; width: clamp(86px, 8.6vw, 132px); aspect-ratio: 4 / 5; margin: 0;
+  left: calc(50% + (var(--x) - 50%) * var(--e)); top: calc(50% + (var(--y) - 50%) * var(--e));
+  translate: calc(-50% + var(--sx) * (1 - var(--e))) calc(-50% + var(--sy) * (1 - var(--e)));
+  rotate: calc(var(--r) * var(--e) + var(--sr) * (1 - var(--e))); scale: calc(1.9 - .9 * var(--e));
+  border-radius: 12px; overflow: hidden; background: #d8ddd5;
   box-shadow: 0 0 0 4px #fff, 0 16px 28px -16px rgba(0, 0, 0, .5); animation: me-bob 7s ease-in-out infinite; animation-delay: var(--d, 0s);
 }
+.me__intro:not(.is-settled) .me-ph { animation: none; }
+.me-ph:nth-child(1) { --sr: -2deg; z-index: 7; }
+.me-ph:nth-child(2) { --sr: 5deg; --sx: -10px; --sy: 6px; z-index: 6; }
+.me-ph:nth-child(3) { --sr: -6deg; --sx: 9px; --sy: -5px; z-index: 5; }
+.me-ph:nth-child(4) { --sr: 4deg; --sx: -6px; --sy: -8px; z-index: 4; }
+.me-ph:nth-child(5) { --sr: -4deg; --sx: 10px; --sy: 8px; z-index: 3; }
+.me-ph:nth-child(6) { --sr: 7deg; --sx: -3px; --sy: 10px; z-index: 2; }
+.me-ph:nth-child(n+7) { --sr: 3deg; --sx: 4px; --sy: -3px; z-index: 1; }
+.me-ph:nth-child(8) { --sr: -5deg; --sx: -7px; --sy: 5px; } .me-ph:nth-child(10) { --sr: 6deg; --sx: 6px; --sy: 7px; } .me-ph:nth-child(12) { --sr: -3deg; --sx: -5px; --sy: -6px; }
+.me__hint { position: absolute; left: 50%; bottom: 8vh; z-index: 3; translate: -50% 0; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-soft); opacity: var(--h, 0); pointer-events: none; }
+.me__hint::after { content: "↓"; font-size: 18px; animation: me-down 1.6s ease-in-out infinite; }
+@keyframes me-down { 50% { transform: translateY(5px); } }
 .me-ph--main { width: clamp(104px, 10.5vw, 160px); }
 .me-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @keyframes me-bob { 50% { transform: translateY(-7px); } }
@@ -931,20 +948,21 @@ html.modal-open { overflow: hidden; }
 
 /* ---------- Mobil (bis 900 px): Hero-Karte, darunter der Zeitstrahl senkrecht ---------- */
 @media (max-width: 900px) {
-  .me__stage { position: static; height: auto; overflow: visible; }
-  .me__track { display: block; height: auto; }
-  .me__intro { height: auto; padding: 36px 14px 8px; }
+  .me__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .me__track { display: block; height: 100%; }
+  .me__intro { height: 100%; padding: 36px 14px 8px; }
   .me__text { padding: 24px 18px 20px; border-radius: 24px; width: 100%; }
   .me__text .me-btn { padding: 10px 16px; font-size: 13.5px; }
-  .me__intro { padding: 96px 14px 100px; }
+  .me__intro { padding: 96px 14px 60px; }
+  .me__hint { bottom: 54px; }
   .me-ph { width: 66px; } .me-ph--main { width: 78px; }
   .me-ph:nth-child(1) { --x: 20% !important; --y: 50px !important; }
   .me-ph:nth-child(4) { --x: 80% !important; --y: 52px !important; }
   .me-ph:nth-child(2) { --x: 24% !important; --y: calc(100% - 48px) !important; }
   .me-ph:nth-child(5) { --x: 76% !important; --y: calc(100% - 50px) !important; }
-  .me-ph:nth-child(3), .me-ph:nth-child(6) { display: none; }
+  .me-ph:nth-child(3), .me-ph:nth-child(6), .me-ph:nth-child(n+7) { display: none; }
 
-  .me-cv { padding: 30px 16px 40px; }
+  .me-cv { padding: 30px 16px 40px; overflow-x: clip; }
   .me-cv .timeline { display: block; height: auto; padding: 0; }
   .me-cv .timeline__title { width: auto; margin: 0 auto 30px; text-align: center; }
   .me-cv .timeline ol { display: block; height: auto; padding: 0; }
@@ -968,7 +986,7 @@ html.modal-open { overflow: hidden; }
 
 /* Wer Bewegung reduziert: kein Nudge, kein Gleiten – die Stapel öffnen sich trotzdem, nur ohne Übergang */
 @media (prefers-reduced-motion: reduce) {
-  .me__next::after, .me-ph { animation: none; }
+  .me__next::after, .me-ph, .me__hint::after { animation: none; }
   .station__card, .me-cv .station__card, .me-btn, .fan__item, .fan__note, .pdfprev, .pdfchip { transition: none; }
 }
 
@@ -985,6 +1003,19 @@ html.modal-open { overflow: hidden; }
 
 /* Unsichtbarer Hashtag-Platzhalter in der Seitenleiste: hält den Platz, damit die Navigation exakt wie im Feed sitzt */
 .filter--ghost { visibility: hidden; pointer-events: none; }
+
+/* ---------- Lebenslauf zum Mitnehmen (nach dem Zeitstrahl, vor dem Chat) ---------- */
+.cvend { flex: 0 0 auto; align-self: center; width: 300px; margin-left: 40px; padding: 26px 24px 24px; border-radius: 26px; background: #fff; text-align: center; transform: rotate(-1.5deg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 18px 34px -22px rgba(0, 0, 0, .45); }
+.cvend__ic { width: 44px; height: 52px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cvend h3 { margin: 10px 0 0; font: 700 clamp(22px, 2vw, 28px)/1.1 var(--font-display); color: var(--ink); }
+.cvend p { margin: 10px 0 18px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+@media (max-width: 900px) { .me-cv .cvend { width: auto; margin: 40px 0 0; transform: rotate(-1deg); } }
+
+/* Platzhalter, bis die Lebensweg-Fotos (feed/lebensweg-1.jpg … 6) hochgeladen sind */
+.me-ph.is-ph { background: #dfe8dc; }
+.me-ph.is-ph img { visibility: hidden; }
+.me-ph.is-ph::after { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%232f5435' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='13' width='32' height='24' rx='4'/%3E%3Ccircle cx='24' cy='25' r='6'/%3E%3Cpath d='M18 13l2-4h8l2 4'/%3E%3C/svg%3E") center / 38% no-repeat; opacity: .6; }
 /* =========================================================
    Unterseite "Sag hi": Social Hub (Linktree für Social-Media-Bios). Klassen: hub-*
    ========================================================= */
@@ -1028,6 +1059,70 @@ html.is-bio .only-site { display: none !important; }
 @media (max-width: 900px) { .content.content--hub { min-height: calc(100svh - var(--mbar-h, 90px)); padding: 24px 16px 40px; align-items: flex-start; } .hub__av { width: 80px; height: 80px; } }
 @media (prefers-reduced-motion: reduce) { .hub__links li { animation: none; } .hub-link { transition: none; } }
 html:not(.is-bio) .hub-mail { order: -1; }
+
+/* Standort + Hover-Doodles */
+.hub__loc { display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+.hub__loc svg { width: 16px; height: 16px; fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.hub__loc:hover svg { transform: translateY(-3px) rotate(-8deg); }
+.hub-link { position: relative; }
+.hub-link__d { position: absolute; right: 52px; top: -20px; width: 44px; height: 44px; fill: none; stroke: var(--green); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; pointer-events: none;
+  opacity: 0; transform: scale(.4) rotate(-24deg); transform-origin: 50% 80%; transition: opacity .2s ease, transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+.hub-link__d path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .55s ease .05s; }
+.hub-link--dark .hub-link__d, html:not(.is-bio) #copyMail .hub-link__d { stroke: #fff; }
+.hub-link__ic { transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
+@media (hover: hover) {
+  .hub-link:hover .hub-link__d, .hub-link:focus-visible .hub-link__d { opacity: 1; transform: scale(1) rotate(8deg); }
+  .hub-link:hover .hub-link__d path, .hub-link:focus-visible .hub-link__d path { stroke-dashoffset: 0; }
+  .hub-link:hover .hub-link__ic { transform: rotate(-9deg) scale(1.1); }
+  .hub-link:hover .hub-link__ic svg { animation: hub-wig .6s ease .1s; }
+}
+@keyframes hub-wig { 30% { transform: rotate(10deg); } 60% { transform: rotate(-8deg); } 100% { transform: none; } }
+#copyMail.is-copied .hub-link__d { opacity: 1; transform: translate(26px, -26px) scale(1.15) rotate(18deg); }
+#copyMail.is-copied .hub-link__d path { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) { .hub-link__d, .hub-link__d path, .hub-link__ic { transition: none; } .hub-link:hover .hub-link__ic svg { animation: none; } }
+
+/* ===== Sag hi: Postkarte ===== */
+.pc { position: relative; z-index: 2; display: flex; width: min(900px, 100%); background: #fffdf8; border-radius: 16px; overflow: hidden; transform: rotate(-1deg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 30px 46px -28px rgba(0, 0, 0, .5); animation: pc-in .9s cubic-bezier(.22, 1, .36, 1) both; }
+.pc::before, .pc::after { content: ""; position: absolute; left: 0; right: 0; height: 9px; z-index: 1;
+  background: repeating-linear-gradient(135deg, var(--green) 0 14px, transparent 14px 24px, var(--side-bg) 24px 38px, transparent 38px 48px); }
+.pc::before { top: 0; } .pc::after { bottom: 0; }
+@keyframes pc-in { from { opacity: 0; transform: translateY(-34px) rotate(-5deg); } to { opacity: 1; transform: rotate(-1deg); } }
+.pc__half { flex: 1 1 0; min-width: 0; padding: 40px 34px 36px; }
+.pc__msg { display: flex; flex-direction: column; justify-content: center; border-right: 2px dashed rgba(0, 0, 0, .18); padding-right: 38px; }
+.pc__h { margin: 0; font: 700 clamp(30px, 3.2vw, 42px)/1.08 var(--font-display); letter-spacing: .005em; color: var(--ink); }
+.pc__txt { margin: 16px 0 0; font-size: 16px; line-height: 1.65; color: var(--ink-soft); max-width: 380px; }
+.pc__sign { margin: 22px 0 0; position: relative; align-self: flex-start; font: 700 26px/1 var(--font-display); color: var(--ink); transform: rotate(-3deg); }
+.pc__sq { display: block; width: 120px; height: 14px; margin-top: 4px; fill: none; stroke: var(--green); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: pc-draw .9s ease 1.1s forwards; }
+@keyframes pc-draw { to { stroke-dashoffset: 0; } }
+.pc__sq path { stroke-dasharray: 1; }
+.pc__top { position: relative; height: 104px; margin-bottom: 8px; }
+.pc__stamp { position: absolute; right: 0; top: 0; padding: 7px; background: #fff; transform: rotate(4deg); outline: 3px dotted var(--green); outline-offset: -3px; box-shadow: 0 6px 12px -8px rgba(0, 0, 0, .4); animation: pc-stamp .55s cubic-bezier(.34, 1.56, .64, 1) .8s both; }
+.pc__stamp img { display: block; width: 64px; height: 76px; object-fit: cover; filter: saturate(.85); }
+@keyframes pc-stamp { from { opacity: 0; transform: scale(1.7) rotate(12deg); } to { opacity: 1; transform: rotate(4deg); } }
+.pc__pm { position: absolute; right: 46px; top: 14px; width: 150px; height: 90px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; opacity: .5; transform: rotate(-12deg); pointer-events: none; animation: pc-pm .4s ease 1.25s both; }
+.pc__pm text { fill: var(--ink); stroke: none; font: 700 8.5px var(--font-sans, sans-serif); letter-spacing: 1.2px; text-transform: uppercase; }
+@keyframes pc-pm { from { opacity: 0; transform: scale(1.2) rotate(-4deg); } to { opacity: .5; transform: rotate(-12deg); } }
+.pc__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pc__links li { animation: hub-in .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 700ms); }
+.pc .hub-link { padding: 9px 12px 9px 8px; border-radius: 12px; background: transparent; box-shadow: none; transform: none; border-bottom: 0; position: relative; }
+.pc .hub-link::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; border-bottom: 1.5px solid rgba(0, 0, 0, .22); }
+.pc .hub-link:hover, .pc .hub-link:focus-visible { background: var(--green-100); box-shadow: none; transform: translateX(4px); }
+.pc .hub-link:hover::after { border-color: transparent; }
+.pc .hub-link__ic { width: 36px; height: 36px; border-radius: 11px; }
+.pc .hub-link__d { top: -24px; right: 40px; }
+.pc #copyMail { background: var(--side-bg); color: #fff; margin-bottom: 8px; box-shadow: none; }
+.pc #copyMail::after { display: none; }
+.pc #copyMail:hover, .pc #copyMail:focus-visible { background: #000; }
+@media (max-width: 900px) {
+  .pc { flex-direction: column; transform: rotate(-.6deg); }
+  .pc__half { padding: 34px 22px 26px; }
+  .pc__msg { border-right: 0; border-bottom: 2px dashed rgba(0, 0, 0, .18); padding-right: 22px; }
+  .pc__addr { padding-top: 20px; }
+  .pc__top { height: 100px; }
+  .pc__pm { right: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .pc, .pc__stamp, .pc__pm, .pc__links li { animation: none; } .pc__sq { animation: none; stroke-dashoffset: 0; } }
 /* ---------- Eigener Cursor (nur Maus, nur ohne reduzierte Bewegung) ---------- */
 #cur { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .15s; --c1: #141414; --c2: #322F28; }
 #cur[data-tone="light"] { --c1: #FFFFFF; --c2: #F7F2DF; }
@@ -1048,7 +1143,10 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 </style>
   <meta name="robots" content="noindex, nofollow">
   <script>document.documentElement.classList.add("is-bio");</script>
-</head>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23181818%22/%3E%3Cpath d=%22M23.42 14.25 L22.03 15.10 L21.53 15.60 L20.93 16.39 L20.53 17.09 L19.98 19.09 L19.98 44.32 L20.48 46.46 L20.83 47.26 L21.38 48.11 L22.28 48.95 L22.73 49.20 L23.12 49.30 L23.87 49.75 L24.82 49.95 L38.93 49.95 L39.88 49.80 L40.88 49.35 L41.62 49.15 L42.02 48.95 L42.62 48.45 L43.37 47.61 L43.67 47.06 L43.97 45.51 L43.92 44.17 L43.62 43.07 L43.17 42.37 L42.62 41.82 L41.97 41.32 L41.57 41.12 L40.88 40.93 L39.83 40.43 L39.18 40.33 L34.74 40.28 L34.04 40.13 L32.65 39.33 L32.10 38.68 L31.75 37.98 L31.35 36.04 L31.35 19.14 L31.15 18.09 L30.80 16.89 L30.20 15.94 L29.26 15.05 L28.96 14.85 L28.16 14.55 L27.61 14.20 L26.81 14.00 L24.27 14.00Z%22 fill=%22%23fafaf7%22 stroke=%22%23fafaf7%22 stroke-width=%22.4%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+  <link rel="icon" type="image/x-icon" sizes="48x48" href="favicon.ico">
+  <link rel="apple-touch-icon" href="data:image/png;base64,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">
+  </head>
 <body class="page-hub">
 
   <!-- Icon-Sammlung (wird weiter unten mit <use> eingebunden) -->
@@ -1154,20 +1252,18 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 
       <section class="hub" aria-labelledby="hubTitle">
         <span class="hub__av only-bio" aria-hidden="true"><img src="profilbild.jpg" alt="" width="92" height="92"><b>LA</b></span>
-        <h2 id="hubTitle" class="only-bio" data-i18n="sh_h2">Hi, ich bin Lina :)</h2>
-        <h2 class="only-site" data-i18n="sh_h2s">Sag hi! Schön, dass du da bist :)</h2>
-        <p class="hub__tag only-bio" data-i18n="sh_tag">Mediengestalterin & UX Design Studentin</p>
-        <p class="hub__tag hub__tag--text only-site" data-i18n="sh_ps"></p>
+        <h2 id="hubTitle" data-i18n="sh_h2">Hi, ich bin Lina :)</h2>
+        <p class="hub__tag" data-i18n="sh_tag">Mediengestalterin & UX Design Studentin</p>
+        <p class="hub__loc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg><span data-i18n="sh_loc">(Umkreis) Hamburg</span></p>
         <ul class="hub__links">
-            <li class="only-bio" style="--i:0;--r:-0.7deg"><a class="hub-link hub-link--dark" href="index.html"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17M7 7.3h.01M9.6 7.3h.01"/></svg></span><span class="hub-link__t"><b data-i18n="hub_portfolio">·</b><small data-i18n="hub_portfolio_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></a></li>
-            <li class="only-bio" style="--i:1;--r:0.6deg"><a class="hub-link" href="das-bin-ich.html"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg></span><span class="hub-link__t"><b data-i18n="hub_about">·</b><small data-i18n="hub_about_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></a></li>
-            <li class="" style="--i:2;--r:-0.5deg"><a class="hub-link" href="https://www.linkedin.com/in/linamelissa/" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.01M11.5 16v-5.5M11.5 12.8c0-1.6 1-2.4 2.3-2.4 1.4 0 2.2.9 2.2 2.5V16"/></svg></span><span class="hub-link__t"><b data-i18n="hub_li">·</b><small data-i18n="hub_li_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></a></li>
-            <li class="" style="--i:3;--r:0.7deg"><a class="hub-link" href="https://www.tiktok.com/@linamelissa.de_" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4v10.2a3.7 3.7 0 1 1-3.7-3.7M14 4c.3 2.4 1.9 4 4.5 4.2"/></svg></span><span class="hub-link__t"><b data-i18n="hub_tt">·</b><small data-i18n="hub_tt_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></a></li>
-            <li class="" style="--i:4;--r:-0.6deg"><a class="hub-link" href="https://www.behance.net/linamelissa" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5h5a2.5 2.5 0 0 1 0 5H4zM4 11.5h5.6a2.7 2.7 0 0 1 0 5.5H4zM14 8.5h6M14.5 13.5h6c0-2-1.2-3.4-3-3.4s-3 1.4-3 3.4 1.200 3.500 3.200 3.500c1.300 0 2.200-.6 2.600-1.600"/></svg></span><span class="hub-link__t"><b data-i18n="hub_be">·</b><small data-i18n="hub_be_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></a></li>
-            <li class="" style="--i:5;--r:0.5deg"><a class="hub-link" href="cv_linaarndt.pdf" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12.5h6M9 15.5h6M9 18h3.5"/></svg></span><span class="hub-link__t"><b data-i18n="hub_cv">·</b><small data-i18n="hub_cv_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></a></li>
-            <li class="hub-mail" style="--i:6;--r:-0.7deg"><button class="hub-link" id="copyMail" type="button"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg></span><span class="hub-link__t"><b data-i18n="hub_mail">E-Mail schreiben</b><small><span class="sub-a" data-i18n="hub_mail_s">lina-melissa@web.de – tippen zum Kopieren</span><span class="sub-b" data-i18n="hub_copied">Kopiert!</span></small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg></button></li>
+            <li class="only-bio" style="--i:0;--r:-0.7deg"><a class="hub-link hub-link--dark" href="index.html"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17M7 7.3h.01M9.6 7.3h.01"/></svg></span><span class="hub-link__t"><b data-i18n="hub_portfolio">·</b><small data-i18n="hub_portfolio_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 5v9M20 26v9M5 20h9M26 20h9" pathLength="1"/><path d="M9 9l4 4M27 27l4 4M31 9l-4 4M13 27l-4 4" pathLength="1"/></svg></a></li>
+            <li class="only-bio" style="--i:1;--r:0.6deg"><a class="hub-link" href="das-bin-ich.html"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg></span><span class="hub-link__t"><b data-i18n="hub_about">·</b><small data-i18n="hub_about_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 33C7 25 7 12 14.500 11c3-.4 5.500 2 5.500 4.500 0-2.500 2.500-4.900 5.500-4.500C33 12 33 25 20 33z" pathLength="1"/></svg></a></li>
+            <li class="" style="--i:2;--r:-0.5deg"><a class="hub-link" href="https://www.linkedin.com/in/linamelissa/" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.01M11.5 16v-5.5M11.5 12.8c0-1.6 1-2.4 2.3-2.4 1.4 0 2.2.9 2.2 2.5V16"/></svg></span><span class="hub-link__t"><b data-i18n="hub_li">·</b><small data-i18n="hub_li_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 8h26a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H21l-8 7v-7H7a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" pathLength="1"/><path d="M13 17h.01M20 17h.01M27 17h.01" pathLength="1"/></svg></a></li>
+            <li class="" style="--i:3;--r:0.7deg"><a class="hub-link" href="https://www.tiktok.com/@linamelissa.de_" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4v10.2a3.7 3.7 0 1 1-3.7-3.7M14 4c.3 2.4 1.9 4 4.5 4.2"/></svg></span><span class="hub-link__t"><b data-i18n="hub_tt">·</b><small data-i18n="hub_tt_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M15 31V10l15-4v21" pathLength="1"/><path d="M15 31a4.500 4 0 1 1-4.500-4" pathLength="1"/><path d="M30 27a4.500 4 0 1 1-4.500-4" pathLength="1"/></svg></a></li>
+            <li class="" style="--i:4;--r:-0.6deg"><a class="hub-link" href="https://www.behance.net/linamelissa" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5h5a2.5 2.5 0 0 1 0 5H4zM4 11.5h5.6a2.7 2.7 0 0 1 0 5.5H4zM14 8.5h6M14.5 13.5h6c0-2-1.2-3.4-3-3.4s-3 1.4-3 3.4 1.200 3.500 3.200 3.500c1.300 0 2.200-.6 2.600-1.600"/></svg></span><span class="hub-link__t"><b data-i18n="hub_be">·</b><small data-i18n="hub_be_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M8 32l1.500-7L26 8l6 6-16.500 16.500z" pathLength="1"/><path d="M23 11l6 6" pathLength="1"/><path d="M9.500 25l5 5" pathLength="1"/></svg></a></li>
+            <li class="" style="--i:5;--r:0.5deg"><a class="hub-link" href="cv_linaarndt.pdf" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12.5h6M9 15.5h6M9 18h3.5"/></svg></span><span class="hub-link__t"><b data-i18n="hub_cv">·</b><small data-i18n="hub_cv_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 21l8 9L33 9" pathLength="1"/><path d="M30 26l1 4M34 29h-5" pathLength="1"/></svg></a></li>
+            <li class="hub-mail" style="--i:6;--r:-0.7deg"><button class="hub-link" id="copyMail" type="button"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg></span><span class="hub-link__t"><b data-i18n="hub_mail">E-Mail schreiben</b><small><span class="sub-a" data-i18n="hub_mail_s">lina-melissa@web.de – tippen zum Kopieren</span><span class="sub-b" data-i18n="hub_copied">Kopiert!</span></small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M5 21L35 6 27 34l-8-12z" pathLength="1"/><path d="M19 22L35 6" pathLength="1"/><path d="M5 31h6M3 26h5" pathLength="1"/></svg></button></li>
         </ul>
-        <p class="hub__alt"><a href="mailto:lina-melissa@web.de" data-i18n="hub_open_mail">oder direkt per Mail öffnen</a></p>
       </section>
     </main>
   </div>
@@ -1221,9 +1317,12 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       me_cv: "Lebenslauf (PDF)",
       me_li: "LinkedIn",
       me_next: "Wie ich hierhin gekommen bin",
+      me_hint: "Scroll, um mich kennenzulernen",
+      cvend_h: "Alles auf einen Blick",
+      cvend_p: "Meinen Lebenslauf gibt es auch zum Mitnehmen.",
       tl_kicker: "Lebenslauf",
       tl_h3: "Mein Weg<br>bis hierher.",
-      tl_p: "Von Print über Prozesse bis zu UX – mit ein paar Umwegen, die mich weitergebracht haben.",
+      tl_p: "Von Print über Prozesse bis zu UX, mit ein paar Umwegen, die mich weitergebracht haben.",
       alt_lina: "Lina",
       alt_venice: "Reise nach Venedig",
       alt_cafe: "Im Café",
@@ -1287,23 +1386,27 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       hub_mail_s: "lina-melissa@web.de – tippen zum Kopieren",
       hub_copied: "Kopiert! ✓",
       hub_open_mail: "oder direkt per Mail öffnen",
+      sh_loc: "(Umkreis) Hamburg",
+      pc_sign: "Deine Lina",
       chat_kicker: "Frag mich was",
       chat_name: "Lina",
-      chat_sub: "Alle Antworten sind von mir vorbereitet – kein Bot.",
+      chat_sub: "Hier beantworte ich dir ein paar Fragen über mich :)",
       chat_hello: "Hi! Schön, dass du bis hierher gescrollt hast. Such dir eine Frage aus, die Antworten habe ich schon vorbereitet :)",
       chat_cta: "Sag hi →",
-      chat_cta_msg: "Mehr willst du wissen? Dann schreib mir doch einfach!",
+      chat_cta_msg: "Du möchtest noch viel mehr über mich erfahren? Dann schreib mir gerne :)",
       chat_label: "Chat mit Lina",
       q1: "Warum UX?",
       a1: "Ich habe schon als Mediengestalterin ein Auge für alles, was gut aussieht. Im UX habe ich gemerkt, was mich wirklich packt: ein Problem tief verstehen, Ideen hin und her werfen und tüfteln, bis die Lösung einfach klickt.",
       q2: "Wie kam der Wechsel aus der Mediengestaltung?",
       a2: "Ich wollte nicht nur wissen, wie etwas aussieht, sondern warum es funktioniert. Darum erst das Google UX Certificate, dann das Product Design Bootcamp und jetzt das B.A.-Studium.",
       q3: "Woran arbeitest du gerade?",
-      a3: "An meinem Portfolio, an der App sameSpot als Case Study und an meinem Fernstudium. Nebenbei übe ich Cartoon- und Sketch-Zeichnen auf dem iPad.",
+      a3: "Neben meinem Portfolio, das irgendwie immer ein bisschen in Bearbeitung ist, arbeite ich an verschiedenen UX-Projekten und lerne für mein Fernstudium.",
       q4: "Wie arbeitest du am liebsten?",
       a4: "Erst zuhören und verstehen, dann skizzieren, dann testen. Am besten im Austausch, wenn Ideen hin und her fliegen.",
       q5: "Was machst du neben dem Design?",
-      a5: "Ich zeichne, reise gern (Australien und Italien waren Highlights) und gehe ins Gym, um den Kopf freizukriegen.",
+      a5: "Aktuell male ich wieder viel mit Acryl auf Leinwand, mache Schlüsselanhänger aus Air-Dry-Clay oder probiere andere kreative Sachen aus. Ansonsten plane ich super gern meine nächste Reise, wie damals meinen Trip durch Italien oder Australien, oder mache Kurztrips nach Kopenhagen, Rügen, Tschechien, Amsterdam oder Malmö.",
+      q7: "Womit arbeitest du?",
+      a7: "Hauptsächlich in Figma für UI und Prototyping, dazu Illustrator und Procreate auf dem iPad. Außerdem nutze ich regelmäßig KI-Tools wie Claude für Code, und Plattformen wie Higgsfield lerne ich gerade noch näher kennen.",
       q6: "Bist du offen für neue Jobs?",
       a6: "Ja! Ich suche einen Einstieg als UX/UI-Designerin im Raum Hamburg oder remote. Schreib mir gern."
     },
@@ -1344,9 +1447,12 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       me_cv: "CV (PDF)",
       me_li: "LinkedIn",
       me_next: "How I got here",
+      me_hint: "Scroll to get to know me",
+      cvend_h: "Everything at a glance",
+      cvend_p: "You can take my résumé with you, too.",
       tl_kicker: "CV",
       tl_h3: "My path<br>so far.",
-      tl_p: "From print through processes to UX – with a few detours that moved me forward.",
+      tl_p: "From print through processes to UX, with a few detours that moved me forward.",
       alt_lina: "Lina",
       alt_venice: "Trip to Venice",
       alt_cafe: "At the café",
@@ -1410,27 +1516,41 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       hub_mail_s: "lina-melissa@web.de – tap to copy",
       hub_copied: "Copied! ✓",
       hub_open_mail: "or open in your mail app",
+      sh_loc: "Hamburg area",
+      pc_sign: "Yours, Lina",
       chat_kicker: "Ask me anything",
       chat_name: "Lina",
-      chat_sub: "All answers are prepared by me – no bot.",
+      chat_sub: "Here I answer a few questions about myself :)",
       chat_hello: "Hi! Glad you scrolled all the way here. Pick a question, I've already prepared the answers :)",
       chat_cta: "Say hi →",
-      chat_cta_msg: "Want to know more? Then just write to me!",
+      chat_cta_msg: "Want to know a lot more about me? Then feel free to write to me :)",
       chat_label: "Chat with Lina",
       q1: "Why UX?",
       a1: "Even as a media designer I had an eye for everything that looks good. In UX I found what really grabs me: understanding a problem deeply, tossing ideas back and forth and tinkering until the solution just clicks.",
       q2: "How did you move from media design?",
       a2: "I didn't want to know only how something looks, but why it works. So first the Google UX Certificate, then the Product Design Bootcamp and now the B.A. studies.",
       q3: "What are you working on right now?",
-      a3: "On my portfolio, on the sameSpot app as a case study and on my distance-learning degree. On the side I practise cartoon and sketch drawing on the iPad.",
+      a3: "Alongside my portfolio, which is somehow always a work in progress, I work on various UX projects and study for my distance-learning degree.",
       q4: "How do you like to work?",
       a4: "Listen and understand first, then sketch, then test. Best in exchange, when ideas fly back and forth.",
       q5: "What do you do besides design?",
-      a5: "I draw, I love travelling (Australia and Italy were highlights) and I go to the gym to clear my head.",
+      a5: "Right now I'm painting a lot with acrylics on canvas again, making keychains from air-dry clay or trying out other creative things. Otherwise I love planning my next trip, like my journeys through Italy and Australia, or short trips to Copenhagen, Rügen, the Czech Republic, Amsterdam or Malmö.",
+      q7: "What do you work with?",
+      a7: "Mainly Figma for UI and prototyping, plus Illustrator and Procreate on the iPad. I also regularly use AI tools like Claude for code, and I am still getting to know platforms like Higgsfield better.",
       q6: "Are you open to new jobs?",
       a6: "Yes! I'm looking for an entry as a UX/UI designer in the Hamburg area or remote. Feel free to write to me."
     }
   };
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1540,7 +1660,9 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   pimg.addEventListener("error", function () { photo.classList.add("no-photo"); });
   if (pimg.complete && pimg.naturalWidth === 0) { photo.classList.add("no-photo"); }
   $$(".me-floaters img").forEach(function (im) {     // fehlt eine Datei, verschwindet nur dieses Foto
-    im.addEventListener("error", function () { im.parentNode.hidden = true; });
+    function miss() { if (im.hasAttribute("data-ph")) { im.parentNode.classList.add("is-ph"); } else { im.parentNode.hidden = true; } }
+    im.addEventListener("error", miss);
+    if (im.complete && im.naturalWidth === 0 && im.getAttribute("src")) { miss(); }
   });
 
   /* ---------- Kritzeleien: leichter Parallax (fest im Bild, bewegen sich beim Scrollen etwas mit) ---------- */
@@ -1592,28 +1714,62 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       stations.forEach(function (st) { st.classList.toggle("is-on", st.offsetLeft + 33 <= w); });
     }
   }
+  var intro = $(".me__intro"), phs = intro ? $$(".me-ph", intro) : [], introLen = 0;
+  function ease(t) { return 1 - Math.pow(1 - t, 3); }
+  function introRender(sc) {
+    var p = introLen ? clamp(sc / introLen, 0, 1) : 1;
+    var n = phs.length;
+    phs.forEach(function (f, i) {
+      var e = ease(clamp((p - i * 0.32 / Math.max(1, n - 1)) / 0.6, 0, 1));
+      f.style.setProperty("--e", e.toFixed(4));
+    });
+    var c = ease(clamp((p - 0.42) / 0.5, 0, 1));
+    intro.style.setProperty("--c", c.toFixed(4));
+    intro.style.setProperty("--h", clamp(1 - p * 5, 0, 1).toFixed(3));
+    intro.classList.toggle("is-settled", p >= 0.999);
+    intro.classList.toggle("is-card", c > 0.6);
+  }
   function measure() {
     if (!hasMe) { return; }
-    if (phoneQ.matches) { sideways = 0; me.style.height = ""; return; }
+    introLen = calm ? 0 : Math.round(stableVH() * (phoneQ.matches ? 0.8 : 0.95));
+    if (phoneQ.matches) { sideways = 0; me.style.height = (stableVH() + introLen) + "px"; return; }
     sideways = Math.max(0, track.scrollWidth - stage.clientWidth);
-    me.style.height = (stableVH() + sideways) + "px";     // Scrollweg = ein Bildschirm + die Breite des Zeitstrahls
+    me.style.height = (stableVH() + introLen + sideways) + "px";     // Scrollweg = Auffächern + ein Bildschirm + die Breite des Zeitstrahls
   }
   function render() {
     if (!hasMe) { return; }
-    if (phoneQ.matches) { track.style.transform = ""; cvRender(); return; }
     var r = me.getBoundingClientRect();
     var scrolled = clamp(-r.top, 0, Math.max(0, me.offsetHeight - stableVH()));
-    track.style.transform = "translateX(" + (-clamp(scrolled, 0, sideways)) + "px)";
+    introRender(scrolled);
+    if (phoneQ.matches) { track.style.transform = ""; cvRender(); return; }
+    track.style.transform = "translateX(" + (-clamp(scrolled - introLen, 0, sideways)) + "px)";
     cvRender();
   }
   function layoutMe() { place(); measure(); render(); }
+
+  // Scroll-Anker: Der Auffächer-Abschnitt rastet immer am Anfang (Stapel) oder am Ende (Karte) ein
+  var snapT, lastY = window.scrollY, dir = 1;
+  function snapCheck() {
+    if (!hasMe || calm || !introLen) { return; }
+    var sc = -me.getBoundingClientRect().top;
+    if (sc <= 2 || sc >= introLen - 2) { return; }
+    var p = sc / introLen;
+    var target = dir > 0 ? (p > 0.12 ? introLen : 0) : (p < 0.88 ? 0 : introLen);
+    window.scrollTo({ top: window.scrollY + (target - sc), behavior: "smooth" });
+  }
+  if (hasMe) {
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY; if (y !== lastY) { dir = y > lastY ? 1 : -1; } lastY = y;
+      clearTimeout(snapT); snapT = setTimeout(snapCheck, 140);
+    }, { passive: true });
+  }
 
   /* ---------- Chat am Ende des Wegs: vorbereitete Fragen zum Anklicken ---------- */
   (function () {
     var chat = $(".chat"); if (!chat) { return; }
     var log = $(".chat__log", chat), opts = $(".chat__opts", chat), av = $(".chat__av img", chat);
     if (av) { av.addEventListener("error", function () { av.hidden = true; }); }
-    var Q = ["q1", "q2", "q3", "q4", "q5", "q6"], asked = {}, count = 0;
+    var Q = ["q1", "q2", "q3", "q4", "q7", "q5", "q6"], asked = {}, count = 0;
     function txt(key) { var l = document.documentElement.lang === "en" ? "en" : "de"; return TEXT[l][key]; }
     function bubble(who, key) {
       var d = document.createElement("div"); d.className = "chat__msg chat__msg--" + who;
