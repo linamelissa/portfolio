@@ -1049,6 +1049,49 @@ html:not(.is-bio) .hub-mail { order: -1; }
 #copyMail.is-copied .hub-link__d { opacity: 1; transform: translate(26px, -26px) scale(1.15) rotate(18deg); }
 #copyMail.is-copied .hub-link__d path { stroke-dashoffset: 0; }
 @media (prefers-reduced-motion: reduce) { .hub-link__d, .hub-link__d path, .hub-link__ic { transition: none; } .hub-link:hover .hub-link__ic svg { animation: none; } }
+
+/* ===== Sag hi: Postkarte ===== */
+.pc { position: relative; z-index: 2; display: flex; width: min(900px, 100%); background: #fffdf8; border-radius: 16px; overflow: hidden; transform: rotate(-1deg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 30px 46px -28px rgba(0, 0, 0, .5); animation: pc-in .9s cubic-bezier(.22, 1, .36, 1) both; }
+.pc::before, .pc::after { content: ""; position: absolute; left: 0; right: 0; height: 9px; z-index: 1;
+  background: repeating-linear-gradient(135deg, var(--green) 0 14px, transparent 14px 24px, var(--side-bg) 24px 38px, transparent 38px 48px); }
+.pc::before { top: 0; } .pc::after { bottom: 0; }
+@keyframes pc-in { from { opacity: 0; transform: translateY(-34px) rotate(-5deg); } to { opacity: 1; transform: rotate(-1deg); } }
+.pc__half { flex: 1 1 0; min-width: 0; padding: 40px 34px 36px; }
+.pc__msg { display: flex; flex-direction: column; justify-content: center; border-right: 2px dashed rgba(0, 0, 0, .18); padding-right: 38px; }
+.pc__h { margin: 0; font: 700 clamp(30px, 3.2vw, 42px)/1.08 var(--font-display); letter-spacing: .005em; color: var(--ink); }
+.pc__txt { margin: 16px 0 0; font-size: 16px; line-height: 1.65; color: var(--ink-soft); max-width: 380px; }
+.pc__sign { margin: 22px 0 0; position: relative; align-self: flex-start; font: 700 26px/1 var(--font-display); color: var(--ink); transform: rotate(-3deg); }
+.pc__sq { display: block; width: 120px; height: 14px; margin-top: 4px; fill: none; stroke: var(--green); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: pc-draw .9s ease 1.1s forwards; }
+@keyframes pc-draw { to { stroke-dashoffset: 0; } }
+.pc__sq path { stroke-dasharray: 1; }
+.pc__top { position: relative; height: 104px; margin-bottom: 8px; }
+.pc__stamp { position: absolute; right: 0; top: 0; padding: 7px; background: #fff; transform: rotate(4deg); outline: 3px dotted var(--green); outline-offset: -3px; box-shadow: 0 6px 12px -8px rgba(0, 0, 0, .4); animation: pc-stamp .55s cubic-bezier(.34, 1.56, .64, 1) .8s both; }
+.pc__stamp img { display: block; width: 64px; height: 76px; object-fit: cover; filter: saturate(.85); }
+@keyframes pc-stamp { from { opacity: 0; transform: scale(1.7) rotate(12deg); } to { opacity: 1; transform: rotate(4deg); } }
+.pc__pm { position: absolute; right: 46px; top: 14px; width: 150px; height: 90px; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; opacity: .5; transform: rotate(-12deg); pointer-events: none; animation: pc-pm .4s ease 1.25s both; }
+.pc__pm text { fill: var(--ink); stroke: none; font: 700 8.5px var(--font-sans, sans-serif); letter-spacing: 1.2px; text-transform: uppercase; }
+@keyframes pc-pm { from { opacity: 0; transform: scale(1.2) rotate(-4deg); } to { opacity: .5; transform: rotate(-12deg); } }
+.pc__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pc__links li { animation: hub-in .5s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 700ms); }
+.pc .hub-link { padding: 9px 12px 9px 8px; border-radius: 12px; background: transparent; box-shadow: none; transform: none; border-bottom: 0; position: relative; }
+.pc .hub-link::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; border-bottom: 1.5px solid rgba(0, 0, 0, .22); }
+.pc .hub-link:hover, .pc .hub-link:focus-visible { background: var(--green-100); box-shadow: none; transform: translateX(4px); }
+.pc .hub-link:hover::after { border-color: transparent; }
+.pc .hub-link__ic { width: 36px; height: 36px; border-radius: 11px; }
+.pc .hub-link__d { top: -24px; right: 40px; }
+.pc #copyMail { background: var(--side-bg); color: #fff; margin-bottom: 8px; box-shadow: none; }
+.pc #copyMail::after { display: none; }
+.pc #copyMail:hover, .pc #copyMail:focus-visible { background: #000; }
+@media (max-width: 900px) {
+  .pc { flex-direction: column; transform: rotate(-.6deg); }
+  .pc__half { padding: 34px 22px 26px; }
+  .pc__msg { border-right: 0; border-bottom: 2px dashed rgba(0, 0, 0, .18); padding-right: 22px; }
+  .pc__addr { padding-top: 20px; }
+  .pc__top { height: 100px; }
+  .pc__pm { right: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .pc, .pc__stamp, .pc__pm, .pc__links li { animation: none; } .pc__sq { animation: none; stroke-dashoffset: 0; } }
 /* ---------- Eigener Cursor (nur Maus, nur ohne reduzierte Bewegung) ---------- */
 #cur { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .15s; --c1: #141414; --c2: #322F28; }
 #cur[data-tone="light"] { --c1: #FFFFFF; --c2: #F7F2DF; }
@@ -1171,22 +1214,25 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
         <svg class="doodle d-hatch2" data-speed="-0.08" viewBox="0 0 50 30"><path d="M4 26 L14 4 M14 28 L24 6 M24 28 L34 8 M34 28 L44 10"/></svg>
       </div>
 
-      <section class="hub" aria-labelledby="hubTitle">
-        <span class="hub__av only-bio" aria-hidden="true"><img src="profilbild.jpg" alt="" width="92" height="92"><b>LA</b></span>
-        <h2 id="hubTitle" class="only-bio" data-i18n="sh_h2">Hi, ich bin Lina :)</h2>
-        <h2 class="only-site" data-i18n="sh_h2s">Sag hi! Schön, dass du da bist :)</h2>
-        <p class="hub__tag only-bio" data-i18n="sh_tag">Mediengestalterin & UX Design Studentin</p>
-        <p class="hub__tag hub__tag--text only-site" data-i18n="sh_ps"></p>
-        <p class="hub__loc"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6.500-5.800-6.500-11a6.500 6.500 0 0 1 13 0c0 5.200-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg><span data-i18n="sh_loc">(Umkreis) Hamburg</span></p>
-        <ul class="hub__links">
-            <li class="only-bio" style="--i:0;--r:-0.7deg"><a class="hub-link hub-link--dark" href="index.html"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17M7 7.3h.01M9.6 7.3h.01"/></svg></span><span class="hub-link__t"><b data-i18n="hub_portfolio">·</b><small data-i18n="hub_portfolio_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 5v9M20 26v9M5 20h9M26 20h9" pathLength="1"/><path d="M9 9l4 4M27 27l4 4M31 9l-4 4M13 27l-4 4" pathLength="1"/></svg></a></li>
-            <li class="only-bio" style="--i:1;--r:0.6deg"><a class="hub-link" href="das-bin-ich.html"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/></svg></span><span class="hub-link__t"><b data-i18n="hub_about">·</b><small data-i18n="hub_about_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 33C7 25 7 12 14.500 11c3-.4 5.500 2 5.500 4.500 0-2.500 2.500-4.900 5.500-4.500C33 12 33 25 20 33z" pathLength="1"/></svg></a></li>
-            <li class="" style="--i:2;--r:-0.5deg"><a class="hub-link" href="https://www.linkedin.com/in/linamelissa/" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.01M11.5 16v-5.5M11.5 12.8c0-1.6 1-2.4 2.3-2.4 1.4 0 2.2.9 2.2 2.5V16"/></svg></span><span class="hub-link__t"><b data-i18n="hub_li">·</b><small data-i18n="hub_li_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 8h26a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H21l-8 7v-7H7a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" pathLength="1"/><path d="M13 17h.01M20 17h.01M27 17h.01" pathLength="1"/></svg></a></li>
-            <li class="" style="--i:3;--r:0.7deg"><a class="hub-link" href="https://www.tiktok.com/@linamelissa.de_" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4v10.2a3.7 3.7 0 1 1-3.7-3.7M14 4c.3 2.4 1.9 4 4.5 4.2"/></svg></span><span class="hub-link__t"><b data-i18n="hub_tt">·</b><small data-i18n="hub_tt_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M15 31V10l15-4v21" pathLength="1"/><path d="M15 31a4.500 4 0 1 1-4.500-4" pathLength="1"/><path d="M30 27a4.500 4 0 1 1-4.500-4" pathLength="1"/></svg></a></li>
-            <li class="" style="--i:4;--r:-0.6deg"><a class="hub-link" href="https://www.behance.net/linamelissa" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5h5a2.5 2.5 0 0 1 0 5H4zM4 11.5h5.6a2.7 2.7 0 0 1 0 5.5H4zM14 8.5h6M14.5 13.5h6c0-2-1.2-3.4-3-3.4s-3 1.4-3 3.4 1.200 3.500 3.200 3.500c1.300 0 2.200-.6 2.600-1.600"/></svg></span><span class="hub-link__t"><b data-i18n="hub_be">·</b><small data-i18n="hub_be_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M8 32l1.500-7L26 8l6 6-16.500 16.500z" pathLength="1"/><path d="M23 11l6 6" pathLength="1"/><path d="M9.500 25l5 5" pathLength="1"/></svg></a></li>
-            <li class="" style="--i:5;--r:0.5deg"><a class="hub-link" href="cv_linaarndt.pdf" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12.5h6M9 15.5h6M9 18h3.5"/></svg></span><span class="hub-link__t"><b data-i18n="hub_cv">·</b><small data-i18n="hub_cv_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 21l8 9L33 9" pathLength="1"/><path d="M30 26l1 4M34 29h-5" pathLength="1"/></svg></a></li>
-            <li class="hub-mail" style="--i:6;--r:-0.7deg"><button class="hub-link" id="copyMail" type="button"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg></span><span class="hub-link__t"><b data-i18n="hub_mail">E-Mail schreiben</b><small><span class="sub-a" data-i18n="hub_mail_s">lina-melissa@web.de – tippen zum Kopieren</span><span class="sub-b" data-i18n="hub_copied">Kopiert!</span></small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M5 21L35 6 27 34l-8-12z" pathLength="1"/><path d="M19 22L35 6" pathLength="1"/><path d="M5 31h6M3 26h5" pathLength="1"/></svg></button></li>
-        </ul>
+      <section class="pc" aria-labelledby="pcTitle">
+        <div class="pc__half pc__msg">
+          <h2 id="pcTitle" class="pc__h" data-i18n="sh_h2s">Sag hi! Schön, dass du da bist :)</h2>
+          <p class="pc__txt" data-i18n="sh_ps"></p>
+          <p class="pc__sign"><span data-i18n="pc_sign">Deine Lina</span><svg class="pc__sq" viewBox="0 0 120 14" aria-hidden="true" focusable="false"><path d="M3 9c10-8 16 4 27-2s14-4 24 1 16-6 28-1 14 3 35-3" pathLength="1"/></svg></p>
+        </div>
+        <div class="pc__half pc__addr">
+          <div class="pc__top">
+            <span class="pc__stamp" aria-hidden="true"><img src="profilbild.jpg" alt="" width="64" height="76"></span>
+            <svg class="pc__pm" viewBox="0 0 150 90" aria-hidden="true" focusable="false"><circle cx="45" cy="45" r="38"/><circle cx="45" cy="45" r="31"/><path id="pcArc" d="M45 45m-24.500 0a24.500 24.500 0 1 1 49 0a24.500 24.500 0 1 1-49 0" fill="none" stroke="none"/><text><textPath href="#pcArc" startOffset="2" data-i18n="sh_loc">(Umkreis) Hamburg</textPath></text><path d="M86 30c8-6 14 6 22 0s14-6 22 0 10 4 18-1M86 42c8-6 14 6 22 0s14-6 22 0 10 4 18-1M86 54c8-6 14 6 22 0s14-6 22 0 10 4 18-1" fill="none"/></svg>
+          </div>
+          <ul class="pc__links">
+            <li style="--i:0"><button class="hub-link" id="copyMail" type="button"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg></span><span class="hub-link__t"><b data-i18n="hub_mail">E-Mail schreiben</b><small><span class="sub-a" data-i18n="hub_mail_s">lina-melissa@web.de – tippen zum Kopieren</span><span class="sub-b" data-i18n="hub_copied">Kopiert!</span></small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M5 21L35 6 27 34l-8-12z" pathLength="1"/><path d="M19 22L35 6" pathLength="1"/><path d="M5 31h6M3 26h5" pathLength="1"/></svg></button></li>
+            <li style="--i:1"><a class="hub-link" href="https://www.linkedin.com/in/linamelissa/" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.01M11.5 16v-5.5M11.5 12.8c0-1.6 1-2.4 2.3-2.4 1.4 0 2.2.9 2.2 2.5V16"/></svg></span><span class="hub-link__t"><b data-i18n="hub_li">·</b><small data-i18n="hub_li_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 8h26a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H21l-8 7v-7H7a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z" pathLength="1"/><path d="M13 17h.01M20 17h.01M27 17h.01" pathLength="1"/></svg></a></li>
+            <li style="--i:2"><a class="hub-link" href="https://www.tiktok.com/@linamelissa.de_" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4v10.2a3.7 3.7 0 1 1-3.7-3.7M14 4c.3 2.4 1.9 4 4.5 4.2"/></svg></span><span class="hub-link__t"><b data-i18n="hub_tt">·</b><small data-i18n="hub_tt_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M15 31V10l15-4v21" pathLength="1"/><path d="M15 31a4.500 4 0 1 1-4.500-4" pathLength="1"/><path d="M30 27a4.500 4 0 1 1-4.500-4" pathLength="1"/></svg></a></li>
+            <li style="--i:3"><a class="hub-link" href="https://www.behance.net/linamelissa" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5h5a2.5 2.5 0 0 1 0 5H4zM4 11.5h5.6a2.7 2.7 0 0 1 0 5.5H4zM14 8.5h6M14.5 13.5h6c0-2-1.2-3.4-3-3.4s-3 1.4-3 3.4 1.200 3.500 3.200 3.500c1.300 0 2.200-.6 2.600-1.600"/></svg></span><span class="hub-link__t"><b data-i18n="hub_be">·</b><small data-i18n="hub_be_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M8 32l1.500-7L26 8l6 6-16.500 16.500z" pathLength="1"/><path d="M23 11l6 6" pathLength="1"/><path d="M9.500 25l5 5" pathLength="1"/></svg></a></li>
+            <li style="--i:4"><a class="hub-link" href="cv_linaarndt.pdf" target="_blank" rel="noopener"><span class="hub-link__ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12.5h6M9 15.5h6M9 18h3.5"/></svg></span><span class="hub-link__t"><b data-i18n="hub_cv">·</b><small data-i18n="hub_cv_s">·</small></span><svg class="hub-link__go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg><svg class="hub-link__d" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M7 21l8 9L33 9" pathLength="1"/><path d="M30 26l1 4M34 29h-5" pathLength="1"/></svg></a></li>
+          </ul>
+        </div>
       </section>
     </main>
   </div>
@@ -1307,6 +1353,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       hub_copied: "Kopiert! ✓",
       hub_open_mail: "oder direkt per Mail öffnen",
       sh_loc: "(Umkreis) Hamburg",
+      pc_sign: "Deine Lina",
       chat_kicker: "Frag mich was",
       chat_name: "Lina",
       chat_sub: "Alle Antworten sind von mir vorbereitet – kein Bot.",
@@ -1431,6 +1478,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       hub_copied: "Copied! ✓",
       hub_open_mail: "or open in your mail app",
       sh_loc: "Hamburg area",
+      pc_sign: "Yours, Lina",
       chat_kicker: "Ask me anything",
       chat_name: "Lina",
       chat_sub: "All answers are prepared by me – no bot.",
@@ -1452,6 +1500,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       a6: "Yes! I'm looking for an entry as a UX/UI designer in the Hamburg area or remote. Feel free to write to me."
     }
   };
+
 
 
 
