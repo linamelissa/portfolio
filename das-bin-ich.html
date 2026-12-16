@@ -800,6 +800,8 @@ html.modal-open { overflow: hidden; }
 .me-ph:nth-child(4) { --sr: 4deg; --sx: -6px; --sy: -8px; z-index: 4; }
 .me-ph:nth-child(5) { --sr: -4deg; --sx: 10px; --sy: 8px; z-index: 3; }
 .me-ph:nth-child(6) { --sr: 7deg; --sx: -3px; --sy: 10px; z-index: 2; }
+.me-ph:nth-child(n+7) { --sr: 3deg; --sx: 4px; --sy: -3px; z-index: 1; }
+.me-ph:nth-child(8) { --sr: -5deg; --sx: -7px; --sy: 5px; } .me-ph:nth-child(10) { --sr: 6deg; --sx: 6px; --sy: 7px; } .me-ph:nth-child(12) { --sr: -3deg; --sx: -5px; --sy: -6px; }
 .me__hint { position: absolute; left: 50%; bottom: 8vh; z-index: 3; translate: -50% 0; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-soft); opacity: var(--h, 0); pointer-events: none; }
 .me__hint::after { content: "↓"; font-size: 18px; animation: me-down 1.6s ease-in-out infinite; }
 @keyframes me-down { 50% { transform: translateY(5px); } }
@@ -958,7 +960,7 @@ html.modal-open { overflow: hidden; }
   .me-ph:nth-child(4) { --x: 80% !important; --y: 52px !important; }
   .me-ph:nth-child(2) { --x: 24% !important; --y: calc(100% - 48px) !important; }
   .me-ph:nth-child(5) { --x: 76% !important; --y: calc(100% - 50px) !important; }
-  .me-ph:nth-child(3), .me-ph:nth-child(6) { display: none; }
+  .me-ph:nth-child(3), .me-ph:nth-child(6), .me-ph:nth-child(n+7) { display: none; }
 
   .me-cv { padding: 30px 16px 40px; overflow-x: clip; }
   .me-cv .timeline { display: block; height: auto; padding: 0; }
@@ -1001,6 +1003,19 @@ html.modal-open { overflow: hidden; }
 
 /* Unsichtbarer Hashtag-Platzhalter in der Seitenleiste: hält den Platz, damit die Navigation exakt wie im Feed sitzt */
 .filter--ghost { visibility: hidden; pointer-events: none; }
+
+/* ---------- Lebenslauf zum Mitnehmen (nach dem Zeitstrahl, vor dem Chat) ---------- */
+.cvend { flex: 0 0 auto; align-self: center; width: 300px; margin-left: 40px; padding: 26px 24px 24px; border-radius: 26px; background: #fff; text-align: center; transform: rotate(-1.5deg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 18px 34px -22px rgba(0, 0, 0, .45); }
+.cvend__ic { width: 44px; height: 52px; fill: none; stroke: var(--green); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cvend h3 { margin: 10px 0 0; font: 700 clamp(22px, 2vw, 28px)/1.1 var(--font-display); color: var(--ink); }
+.cvend p { margin: 10px 0 18px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); }
+@media (max-width: 900px) { .me-cv .cvend { width: auto; margin: 40px 0 0; transform: rotate(-1deg); } }
+
+/* Platzhalter, bis die Lebensweg-Fotos (feed/lebensweg-1.jpg … 6) hochgeladen sind */
+.me-ph.is-ph { background: #dfe8dc; }
+.me-ph.is-ph img { visibility: hidden; }
+.me-ph.is-ph::after { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%232f5435' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='13' width='32' height='24' rx='4'/%3E%3Ccircle cx='24' cy='25' r='6'/%3E%3Cpath d='M18 13l2-4h8l2 4'/%3E%3C/svg%3E") center / 38% no-repeat; opacity: .6; }
 /* ---------- Eigener Cursor (nur Maus, nur ohne reduzierte Bewegung) ---------- */
 #cur { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2147483000; pointer-events: none; opacity: 0; transition: opacity .15s; --c1: #141414; --c2: #322F28; }
 #cur[data-tone="light"] { --c1: #FFFFFF; --c2: #F7F2DF; }
@@ -1140,18 +1155,19 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
                 <figure class="me-ph" style="--x:89%;--y:24%;--r:6deg;--d:1s"><img src="feed/ich4.JPEG" alt="" loading="lazy"></figure>
                 <figure class="me-ph" style="--x:88%;--y:75%;--r:-5deg;--d:3s"><img src="feed/familie.jpg" alt="" loading="lazy"></figure>
                 <figure class="me-ph" style="--x:62%;--y:87%;--r:3deg;--d:2s"><img src="feed/ich2.jpeg" alt="" loading="lazy"></figure>
+                <figure class="me-ph" style="--x:30%;--y:11%;--r:4deg;--d:.6s"><img src="feed/lebensweg-1.jpg" alt="" loading="lazy" data-ph></figure>
+                <figure class="me-ph" style="--x:71%;--y:10%;--r:-4deg;--d:1.8s"><img src="feed/lebensweg-2.jpg" alt="" loading="lazy" data-ph></figure>
+                <figure class="me-ph" style="--x:9%;--y:50%;--r:-3deg;--d:2.2s"><img src="feed/lebensweg-3.jpg" alt="" loading="lazy" data-ph></figure>
+                <figure class="me-ph" style="--x:91%;--y:50%;--r:4deg;--d:.9s"><img src="feed/lebensweg-4.jpg" alt="" loading="lazy" data-ph></figure>
+                <figure class="me-ph" style="--x:36%;--y:90%;--r:-4deg;--d:2.8s"><img src="feed/lebensweg-5.jpg" alt="" loading="lazy" data-ph></figure>
+                <figure class="me-ph" style="--x:78%;--y:90%;--r:5deg;--d:1.3s"><img src="feed/lebensweg-6.jpg" alt="" loading="lazy" data-ph></figure>
               </div>
 
 
               <span class="me__hint" aria-hidden="true"><span data-i18n="me_hint">Scroll, um mich kennenzulernen</span></span>
               <div class="me__text">
-                <p class="me-kicker" data-i18n="me_kicker">Über mich</p>
                 <h2 id="meTitle" data-i18n-html="me_h2">Aus der Mediengestaltung ins UX, immer auf der Suche nach dem <span>echten Problem.</span></h2>
                 <p data-i18n-html="me_p">Ich bin UX/UI Designerin und komme aus der Mediengestaltung Digital &amp; Print. Irgendwann habe ich gemerkt: Mich interessiert nicht nur, wie etwas aussieht, sondern wie es sich anfühlt, wenn man es benutzt. Heute studiere ich UX-Design und arbeite am liebsten dort, wo Research und Interface zusammenkommen.</p>
-                <div class="me-btn-row">
-                  <a class="me-btn me-btn--dark" href="cv_linaarndt.pdf" download data-i18n="me_cv">Lebenslauf herunterladen</a>
-                  <a class="me-btn" href="https://www.linkedin.com/in/linamelissa/" target="_blank" rel="noopener" data-i18n="me_li">LinkedIn</a>
-                </div>
                 <span class="me__next" data-i18n="me_next">Scroll weiter zu meinem Weg</span>
               </div>
             </div>
@@ -1173,6 +1189,12 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
           <li class="station station--up"><div class="station__card"><time data-i18n="bc_t">Apr 2026</time><h4 data-i18n="bc_h">Product Design Bootcamp</h4><small data-i18n="bc_s">Digitale Leute School</small><p data-i18n="bc_p">Case Study: sameSpot</p><div class="station__media"><button class="pdfchip" type="button" data-preview="pdf/bootcamp-zertifikat.jpg" aria-label="PDF-Vorschau anzeigen" data-i18n-aria="pdf_label"><svg class="pdfchip__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v13H7z M14 3v5h5"/></svg><span>PDF</span></button></div></div></li>
           <li class="station station--down station--now"><div class="station__card"><time data-i18n="ba_t">seit Okt 2026 · läuft gerade</time><h4 data-i18n="ba_h">B.A. UX-Design Studium</h4><small data-i18n="ba_s">DIPLOMA Hochschule · Fernstudium</small></div></li>
               </ol>
+              <section class="cvend" aria-labelledby="cvendT">
+                <svg class="cvend__ic" viewBox="0 0 48 56" aria-hidden="true" focusable="false"><path d="M8 4h22l10 10v38H8z"/><path d="M30 4v10h10M15 26h18M15 33h18M15 40h11"/></svg>
+                <h3 id="cvendT" data-i18n="cvend_h">Alles auf einen Blick</h3>
+                <p data-i18n="cvend_p">Meinen Lebenslauf gibt es auch zum Mitnehmen.</p>
+                <a class="me-btn me-btn--dark" href="cv_linaarndt.pdf" download data-i18n="me_cv">Lebenslauf (PDF)</a>
+              </section>
               <section class="chat" aria-label="Chat mit Lina" data-i18n-aria="chat_label">
                 <p class="me-kicker" data-i18n="chat_kicker">Frag mich was</p>
                 <div class="chat__box">
@@ -1243,6 +1265,8 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       me_li: "LinkedIn",
       me_next: "Wie ich hierhin gekommen bin",
       me_hint: "Scroll, um mich kennenzulernen",
+      cvend_h: "Alles auf einen Blick",
+      cvend_p: "Meinen Lebenslauf gibt es auch zum Mitnehmen.",
       tl_kicker: "Lebenslauf",
       tl_h3: "Mein Weg<br>bis hierher.",
       tl_p: "Von Print über Prozesse bis zu UX – mit ein paar Umwegen, die mich weitergebracht haben.",
@@ -1316,18 +1340,20 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       chat_sub: "Alle Antworten sind von mir vorbereitet – kein Bot.",
       chat_hello: "Hi! Schön, dass du bis hierher gescrollt hast. Such dir eine Frage aus, die Antworten habe ich schon vorbereitet :)",
       chat_cta: "Sag hi →",
-      chat_cta_msg: "Mehr willst du wissen? Dann schreib mir doch einfach!",
+      chat_cta_msg: "Du möchtest noch viel mehr über mich erfahren? Dann schreib mir gerne :)",
       chat_label: "Chat mit Lina",
       q1: "Warum UX?",
       a1: "Ich habe schon als Mediengestalterin ein Auge für alles, was gut aussieht. Im UX habe ich gemerkt, was mich wirklich packt: ein Problem tief verstehen, Ideen hin und her werfen und tüfteln, bis die Lösung einfach klickt.",
       q2: "Wie kam der Wechsel aus der Mediengestaltung?",
       a2: "Ich wollte nicht nur wissen, wie etwas aussieht, sondern warum es funktioniert. Darum erst das Google UX Certificate, dann das Product Design Bootcamp und jetzt das B.A.-Studium.",
       q3: "Woran arbeitest du gerade?",
-      a3: "An meinem Portfolio, an der App sameSpot als Case Study und an meinem Fernstudium. Nebenbei übe ich Cartoon- und Sketch-Zeichnen auf dem iPad.",
+      a3: "Neben meinem Portfolio, das irgendwie immer ein bisschen in Bearbeitung ist, arbeite ich an verschiedenen UX-Projekten und lerne für mein Fernstudium.",
       q4: "Wie arbeitest du am liebsten?",
       a4: "Erst zuhören und verstehen, dann skizzieren, dann testen. Am besten im Austausch, wenn Ideen hin und her fliegen.",
       q5: "Was machst du neben dem Design?",
-      a5: "Ich zeichne, reise gern (Australien und Italien waren Highlights) und gehe ins Gym, um den Kopf freizukriegen.",
+      a5: "Aktuell male ich wieder viel mit Acryl auf Leinwand, mache Schlüsselanhänger aus Air-Dry-Clay oder probiere andere kreative Sachen aus. Ansonsten plane ich super gern meine nächste Reise, wie damals meinen Trip durch Italien oder Australien, oder mache Kurztrips nach Kopenhagen, Rügen, Tschechien, Amsterdam oder Malmö.",
+      q7: "Womit arbeitest du?",
+      a7: "Hauptsächlich in Figma für UI und Prototyping, dazu Illustrator und Procreate auf dem iPad. Außerdem nutze ich regelmäßig KI-Tools wie Claude für Code, und Plattformen wie Higgsfield lerne ich gerade noch näher kennen.",
       q6: "Bist du offen für neue Jobs?",
       a6: "Ja! Ich suche einen Einstieg als UX/UI-Designerin im Raum Hamburg oder remote. Schreib mir gern."
     },
@@ -1369,6 +1395,8 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       me_li: "LinkedIn",
       me_next: "How I got here",
       me_hint: "Scroll to get to know me",
+      cvend_h: "Everything at a glance",
+      cvend_p: "You can take my résumé with you, too.",
       tl_kicker: "CV",
       tl_h3: "My path<br>so far.",
       tl_p: "From print through processes to UX – with a few detours that moved me forward.",
@@ -1442,22 +1470,28 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       chat_sub: "All answers are prepared by me – no bot.",
       chat_hello: "Hi! Glad you scrolled all the way here. Pick a question, I've already prepared the answers :)",
       chat_cta: "Say hi →",
-      chat_cta_msg: "Want to know more? Then just write to me!",
+      chat_cta_msg: "Want to know a lot more about me? Then feel free to write to me :)",
       chat_label: "Chat with Lina",
       q1: "Why UX?",
       a1: "Even as a media designer I had an eye for everything that looks good. In UX I found what really grabs me: understanding a problem deeply, tossing ideas back and forth and tinkering until the solution just clicks.",
       q2: "How did you move from media design?",
       a2: "I didn't want to know only how something looks, but why it works. So first the Google UX Certificate, then the Product Design Bootcamp and now the B.A. studies.",
       q3: "What are you working on right now?",
-      a3: "On my portfolio, on the sameSpot app as a case study and on my distance-learning degree. On the side I practise cartoon and sketch drawing on the iPad.",
+      a3: "Alongside my portfolio, which is somehow always a work in progress, I work on various UX projects and study for my distance-learning degree.",
       q4: "How do you like to work?",
       a4: "Listen and understand first, then sketch, then test. Best in exchange, when ideas fly back and forth.",
       q5: "What do you do besides design?",
-      a5: "I draw, I love travelling (Australia and Italy were highlights) and I go to the gym to clear my head.",
+      a5: "Right now I'm painting a lot with acrylics on canvas again, making keychains from air-dry clay or trying out other creative things. Otherwise I love planning my next trip, like my journeys through Italy and Australia, or short trips to Copenhagen, Rügen, the Czech Republic, Amsterdam or Malmö.",
+      q7: "What do you work with?",
+      a7: "Mainly Figma for UI and prototyping, plus Illustrator and Procreate on the iPad. I also regularly use AI tools like Claude for code, and I am still getting to know platforms like Higgsfield better.",
       q6: "Are you open to new jobs?",
       a6: "Yes! I'm looking for an entry as a UX/UI designer in the Hamburg area or remote. Feel free to write to me."
     }
   };
+
+
+
+
 
 
 
@@ -1572,7 +1606,9 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   pimg.addEventListener("error", function () { photo.classList.add("no-photo"); });
   if (pimg.complete && pimg.naturalWidth === 0) { photo.classList.add("no-photo"); }
   $$(".me-floaters img").forEach(function (im) {     // fehlt eine Datei, verschwindet nur dieses Foto
-    im.addEventListener("error", function () { im.parentNode.hidden = true; });
+    function miss() { if (im.hasAttribute("data-ph")) { im.parentNode.classList.add("is-ph"); } else { im.parentNode.hidden = true; } }
+    im.addEventListener("error", miss);
+    if (im.complete && im.naturalWidth === 0 && im.getAttribute("src")) { miss(); }
   });
 
   /* ---------- Kritzeleien: leichter Parallax (fest im Bild, bewegen sich beim Scrollen etwas mit) ---------- */
@@ -1630,7 +1666,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
     var p = introLen ? clamp(sc / introLen, 0, 1) : 1;
     var n = phs.length;
     phs.forEach(function (f, i) {
-      var e = ease(clamp((p - i * 0.055) / 0.62, 0, 1));
+      var e = ease(clamp((p - i * 0.32 / Math.max(1, n - 1)) / 0.6, 0, 1));
       f.style.setProperty("--e", e.toFixed(4));
     });
     var c = ease(clamp((p - 0.42) / 0.5, 0, 1));
@@ -1657,12 +1693,29 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   }
   function layoutMe() { place(); measure(); render(); }
 
+  // Scroll-Anker: Der Auffächer-Abschnitt rastet immer am Anfang (Stapel) oder am Ende (Karte) ein
+  var snapT, lastY = window.scrollY, dir = 1;
+  function snapCheck() {
+    if (!hasMe || calm || !introLen) { return; }
+    var sc = -me.getBoundingClientRect().top;
+    if (sc <= 2 || sc >= introLen - 2) { return; }
+    var p = sc / introLen;
+    var target = dir > 0 ? (p > 0.12 ? introLen : 0) : (p < 0.88 ? 0 : introLen);
+    window.scrollTo({ top: window.scrollY + (target - sc), behavior: "smooth" });
+  }
+  if (hasMe) {
+    window.addEventListener("scroll", function () {
+      var y = window.scrollY; if (y !== lastY) { dir = y > lastY ? 1 : -1; } lastY = y;
+      clearTimeout(snapT); snapT = setTimeout(snapCheck, 140);
+    }, { passive: true });
+  }
+
   /* ---------- Chat am Ende des Wegs: vorbereitete Fragen zum Anklicken ---------- */
   (function () {
     var chat = $(".chat"); if (!chat) { return; }
     var log = $(".chat__log", chat), opts = $(".chat__opts", chat), av = $(".chat__av img", chat);
     if (av) { av.addEventListener("error", function () { av.hidden = true; }); }
-    var Q = ["q1", "q2", "q3", "q4", "q5", "q6"], asked = {}, count = 0;
+    var Q = ["q1", "q2", "q3", "q4", "q7", "q5", "q6"], asked = {}, count = 0;
     function txt(key) { var l = document.documentElement.lang === "en" ? "en" : "de"; return TEXT[l][key]; }
     function bubble(who, key) {
       var d = document.createElement("div"); d.className = "chat__msg chat__msg--" + who;
