@@ -774,7 +774,9 @@ html.modal-open { overflow: hidden; }
   position: relative; z-index: 2; width: min(620px, 86%); padding: 30px 32px 26px; border-radius: 28px;
   background: rgba(250, 250, 247, .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .3), 0 0 0 1px rgba(0, 0, 0, .05); text-align: center;
+  opacity: var(--c, 1); transform: translateY(calc((1 - var(--c, 1)) * 40px)) scale(calc(.8 + .2 * var(--c, 1)));
 }
+.me__intro:not(.is-card) .me__text { pointer-events: none; }
 .me__text h2 { margin: 12px 0 14px; font: 700 clamp(28px, 3.4vw, 46px)/1.1 var(--font-display); letter-spacing: .005em; color: var(--ink); }
 .me__text p { margin: 0 0 18px; color: var(--ink-soft); font-size: clamp(14.5px, 1.2vw, 16.5px); line-height: 1.55; }
 .me__text .me-kicker { margin: 0; color: #fff; }
@@ -784,10 +786,23 @@ html.modal-open { overflow: hidden; }
 /* kleine, schwebende Fotos rund um die Hero-Karte */
 .me-floaters { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .me-ph {
-  --r: 0deg; position: absolute; left: var(--x); top: var(--y); width: clamp(86px, 8.6vw, 132px); aspect-ratio: 4 / 5; margin: 0;
-  translate: -50% -50%; rotate: var(--r); border-radius: 12px; overflow: hidden; background: #d8ddd5;
+  --r: 0deg; --e: 1; --sr: 0deg; --sx: 0px; --sy: 0px; position: absolute; width: clamp(86px, 8.6vw, 132px); aspect-ratio: 4 / 5; margin: 0;
+  left: calc(50% + (var(--x) - 50%) * var(--e)); top: calc(50% + (var(--y) - 50%) * var(--e));
+  translate: calc(-50% + var(--sx) * (1 - var(--e))) calc(-50% + var(--sy) * (1 - var(--e)));
+  rotate: calc(var(--r) * var(--e) + var(--sr) * (1 - var(--e))); scale: calc(1.9 - .9 * var(--e));
+  border-radius: 12px; overflow: hidden; background: #d8ddd5;
   box-shadow: 0 0 0 4px #fff, 0 16px 28px -16px rgba(0, 0, 0, .5); animation: me-bob 7s ease-in-out infinite; animation-delay: var(--d, 0s);
 }
+.me__intro:not(.is-settled) .me-ph { animation: none; }
+.me-ph:nth-child(1) { --sr: -2deg; z-index: 7; }
+.me-ph:nth-child(2) { --sr: 5deg; --sx: -10px; --sy: 6px; z-index: 6; }
+.me-ph:nth-child(3) { --sr: -6deg; --sx: 9px; --sy: -5px; z-index: 5; }
+.me-ph:nth-child(4) { --sr: 4deg; --sx: -6px; --sy: -8px; z-index: 4; }
+.me-ph:nth-child(5) { --sr: -4deg; --sx: 10px; --sy: 8px; z-index: 3; }
+.me-ph:nth-child(6) { --sr: 7deg; --sx: -3px; --sy: 10px; z-index: 2; }
+.me__hint { position: absolute; left: 50%; bottom: 8vh; z-index: 3; translate: -50% 0; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-soft); opacity: var(--h, 0); pointer-events: none; }
+.me__hint::after { content: "↓"; font-size: 18px; animation: me-down 1.6s ease-in-out infinite; }
+@keyframes me-down { 50% { transform: translateY(5px); } }
 .me-ph--main { width: clamp(104px, 10.5vw, 160px); }
 .me-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @keyframes me-bob { 50% { transform: translateY(-7px); } }
@@ -931,12 +946,13 @@ html.modal-open { overflow: hidden; }
 
 /* ---------- Mobil (bis 900 px): Hero-Karte, darunter der Zeitstrahl senkrecht ---------- */
 @media (max-width: 900px) {
-  .me__stage { position: static; height: auto; overflow: visible; }
-  .me__track { display: block; height: auto; }
-  .me__intro { height: auto; padding: 36px 14px 8px; }
+  .me__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .me__track { display: block; height: 100%; }
+  .me__intro { height: 100%; padding: 36px 14px 8px; }
   .me__text { padding: 24px 18px 20px; border-radius: 24px; width: 100%; }
   .me__text .me-btn { padding: 10px 16px; font-size: 13.5px; }
-  .me__intro { padding: 96px 14px 100px; }
+  .me__intro { padding: 96px 14px 60px; }
+  .me__hint { bottom: 54px; }
   .me-ph { width: 66px; } .me-ph--main { width: 78px; }
   .me-ph:nth-child(1) { --x: 20% !important; --y: 50px !important; }
   .me-ph:nth-child(4) { --x: 80% !important; --y: 52px !important; }
@@ -944,7 +960,7 @@ html.modal-open { overflow: hidden; }
   .me-ph:nth-child(5) { --x: 76% !important; --y: calc(100% - 50px) !important; }
   .me-ph:nth-child(3), .me-ph:nth-child(6) { display: none; }
 
-  .me-cv { padding: 30px 16px 40px; }
+  .me-cv { padding: 30px 16px 40px; overflow-x: clip; }
   .me-cv .timeline { display: block; height: auto; padding: 0; }
   .me-cv .timeline__title { width: auto; margin: 0 auto 30px; text-align: center; }
   .me-cv .timeline ol { display: block; height: auto; padding: 0; }
@@ -968,7 +984,7 @@ html.modal-open { overflow: hidden; }
 
 /* Wer Bewegung reduziert: kein Nudge, kein Gleiten – die Stapel öffnen sich trotzdem, nur ohne Übergang */
 @media (prefers-reduced-motion: reduce) {
-  .me__next::after, .me-ph { animation: none; }
+  .me__next::after, .me-ph, .me__hint::after { animation: none; }
   .station__card, .me-cv .station__card, .me-btn, .fan__item, .fan__note, .pdfprev, .pdfchip { transition: none; }
 }
 
@@ -1116,7 +1132,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
         <div class="me__stage">
           <div class="me__track">
 
-            <div class="me__intro">
+            <div class="me__intro is-settled is-card">
               <div class="me-floaters" aria-hidden="true">
                 <figure class="me-ph me-ph--main" style="--x:11%;--y:23%;--r:-7deg;--d:1.5s"><img src="feed/ich3.jpg" alt="" loading="lazy"></figure>
                 <figure class="me-ph" style="--x:13%;--y:74%;--r:5deg;--d:0s"><img src="feed/freunde.jpg" alt="" loading="lazy"></figure>
@@ -1127,6 +1143,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
               </div>
 
 
+              <span class="me__hint" aria-hidden="true"><span data-i18n="me_hint">Scroll, um mich kennenzulernen</span></span>
               <div class="me__text">
                 <p class="me-kicker" data-i18n="me_kicker">Über mich</p>
                 <h2 id="meTitle" data-i18n-html="me_h2">Aus der Mediengestaltung ins UX, immer auf der Suche nach dem <span>echten Problem.</span></h2>
@@ -1225,6 +1242,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       me_cv: "Lebenslauf (PDF)",
       me_li: "LinkedIn",
       me_next: "Wie ich hierhin gekommen bin",
+      me_hint: "Scroll, um mich kennenzulernen",
       tl_kicker: "Lebenslauf",
       tl_h3: "Mein Weg<br>bis hierher.",
       tl_p: "Von Print über Prozesse bis zu UX – mit ein paar Umwegen, die mich weitergebracht haben.",
@@ -1291,6 +1309,8 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       hub_mail_s: "lina-melissa@web.de – tippen zum Kopieren",
       hub_copied: "Kopiert! ✓",
       hub_open_mail: "oder direkt per Mail öffnen",
+      sh_loc: "(Umkreis) Hamburg",
+      pc_sign: "Deine Lina",
       chat_kicker: "Frag mich was",
       chat_name: "Lina",
       chat_sub: "Alle Antworten sind von mir vorbereitet – kein Bot.",
@@ -1348,6 +1368,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       me_cv: "CV (PDF)",
       me_li: "LinkedIn",
       me_next: "How I got here",
+      me_hint: "Scroll to get to know me",
       tl_kicker: "CV",
       tl_h3: "My path<br>so far.",
       tl_p: "From print through processes to UX – with a few detours that moved me forward.",
@@ -1414,6 +1435,8 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       hub_mail_s: "lina-melissa@web.de – tap to copy",
       hub_copied: "Copied! ✓",
       hub_open_mail: "or open in your mail app",
+      sh_loc: "Hamburg area",
+      pc_sign: "Yours, Lina",
       chat_kicker: "Ask me anything",
       chat_name: "Lina",
       chat_sub: "All answers are prepared by me – no bot.",
@@ -1435,6 +1458,11 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       a6: "Yes! I'm looking for an entry as a UX/UI designer in the Hamburg area or remote. Feel free to write to me."
     }
   };
+
+
+
+
+
 
 
 
@@ -1596,18 +1624,35 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       stations.forEach(function (st) { st.classList.toggle("is-on", st.offsetLeft + 33 <= w); });
     }
   }
+  var intro = $(".me__intro"), phs = intro ? $$(".me-ph", intro) : [], introLen = 0;
+  function ease(t) { return 1 - Math.pow(1 - t, 3); }
+  function introRender(sc) {
+    var p = introLen ? clamp(sc / introLen, 0, 1) : 1;
+    var n = phs.length;
+    phs.forEach(function (f, i) {
+      var e = ease(clamp((p - i * 0.055) / 0.62, 0, 1));
+      f.style.setProperty("--e", e.toFixed(4));
+    });
+    var c = ease(clamp((p - 0.42) / 0.5, 0, 1));
+    intro.style.setProperty("--c", c.toFixed(4));
+    intro.style.setProperty("--h", clamp(1 - p * 5, 0, 1).toFixed(3));
+    intro.classList.toggle("is-settled", p >= 0.999);
+    intro.classList.toggle("is-card", c > 0.6);
+  }
   function measure() {
     if (!hasMe) { return; }
-    if (phoneQ.matches) { sideways = 0; me.style.height = ""; return; }
+    introLen = calm ? 0 : Math.round(stableVH() * (phoneQ.matches ? 0.8 : 0.95));
+    if (phoneQ.matches) { sideways = 0; me.style.height = (stableVH() + introLen) + "px"; return; }
     sideways = Math.max(0, track.scrollWidth - stage.clientWidth);
-    me.style.height = (stableVH() + sideways) + "px";     // Scrollweg = ein Bildschirm + die Breite des Zeitstrahls
+    me.style.height = (stableVH() + introLen + sideways) + "px";     // Scrollweg = Auffächern + ein Bildschirm + die Breite des Zeitstrahls
   }
   function render() {
     if (!hasMe) { return; }
-    if (phoneQ.matches) { track.style.transform = ""; cvRender(); return; }
     var r = me.getBoundingClientRect();
     var scrolled = clamp(-r.top, 0, Math.max(0, me.offsetHeight - stableVH()));
-    track.style.transform = "translateX(" + (-clamp(scrolled, 0, sideways)) + "px)";
+    introRender(scrolled);
+    if (phoneQ.matches) { track.style.transform = ""; cvRender(); return; }
+    track.style.transform = "translateX(" + (-clamp(scrolled - introLen, 0, sideways)) + "px)";
     cvRender();
   }
   function layoutMe() { place(); measure(); render(); }
