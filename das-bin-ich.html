@@ -899,6 +899,36 @@ html.modal-open { overflow: hidden; }
 .pdfprev.is-missing img { display: none; }
 .pdfprev.is-missing .pdfprev__ph { display: flex; }
 
+
+/* ---------- Chat am Ende des Zeitstrahls ---------- */
+.chat { flex: 0 0 auto; align-self: center; width: 410px; margin-left: 28px; }
+.chat .me-kicker { margin: 0 0 12px; color: #fff; }
+.chat__box { display: flex; flex-direction: column; height: min(520px, 68vh); border-radius: 24px; background: rgba(250, 250, 247, .96); box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 0, 0, .06); overflow: hidden; }
+.chat__head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--side-bg); color: #fff; }
+.chat__av { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #3a3a37; display: grid; place-items: center; font-size: 13px; }
+.chat__av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.chat__av b { font-weight: 700; }
+.chat__name { margin: 0; font-weight: 700; font-size: 15px; }
+.chat__sub { margin: 2px 0 0; font-size: 12px; color: var(--side-soft); line-height: 1.3; }
+.chat__log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 8px; overscroll-behavior: contain; }
+.chat__msg { max-width: 84%; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.45; animation: chat-in .35s cubic-bezier(.22, 1, .36, 1) both; }
+.chat__msg--lina { align-self: flex-start; border-bottom-left-radius: 6px; background: #eef1ea; color: var(--ink); }
+.chat__msg--you { align-self: flex-end; border-bottom-right-radius: 6px; background: var(--side-bg); color: #fff; }
+.chat__typing { display: flex; gap: 4px; padding: 14px; }
+.chat__typing i { width: 6px; height: 6px; border-radius: 50%; background: #8a9087; animation: chat-dot 1s ease-in-out infinite; }
+.chat__typing i:nth-child(2) { animation-delay: .15s; } .chat__typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes chat-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes chat-dot { 50% { transform: translateY(-4px); opacity: .5; } }
+.chat__opts { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px 16px; border-top: 1px solid var(--line); }
+.chat__opts.is-busy { opacity: .45; pointer-events: none; }
+.chat__opt { -webkit-appearance: none; appearance: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 600 13px/1.25 var(--font-body); text-align: left; cursor: pointer; text-decoration: none; transition: transform .2s ease, background .2s ease; }
+.chat__opt:hover { transform: translateY(-1px); background: #f1f3ee; }
+.chat__opt--cta { background: var(--side-bg); border-color: var(--side-bg); color: #fff; }
+.chat__opt--cta:hover { background: #000; }
+.chat__opt:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 900px) { .me-cv .chat { width: auto; margin: 40px 0 0; } .chat__box { height: 460px; } }
+@media (prefers-reduced-motion: reduce) { .chat__msg, .chat__typing i { animation: none; } }
+
 /* ---------- Mobil (bis 900 px): Hero-Karte, darunter der Zeitstrahl senkrecht ---------- */
 @media (max-width: 900px) {
   .me__stage { position: static; height: auto; overflow: visible; }
@@ -1010,7 +1040,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
         <ul>
           <li style="--i:0"><a href="test.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-work"/></svg><span data-i18n="feed">Feed</span></a></li>
           <li style="--i:1"><a href="das-bin-ich.html" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span data-i18n="about">Das bin ich</span></a></li>
-          <li style="--i:2"><a href="mailto:lina-melissa@web.de"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
+          <li style="--i:2"><a href="sag-hi.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
         </ul>
         <a class="legal" style="--i:3" href="impressum.html" data-i18n="legal">Impressum &amp; Datenschutz</a>
       </div></div>
@@ -1037,7 +1067,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
         <ul>
           <li><a href="test.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-work"/></svg><span data-i18n="feed">Feed</span></a></li>
           <li><a href="das-bin-ich.html" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span data-i18n="about">Das bin ich</span></a></li>
-          <li><a href="mailto:lina-melissa@web.de"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
+          <li><a href="sag-hi.html"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span data-i18n="contact">Sag hi</span></a></li>
         </ul>
       </nav>
 
@@ -1126,6 +1156,17 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
           <li class="station station--up"><div class="station__card"><time data-i18n="bc_t">Apr 2026</time><h4 data-i18n="bc_h">Product Design Bootcamp</h4><small data-i18n="bc_s">Digitale Leute School</small><p data-i18n="bc_p">Case Study: sameSpot</p><div class="station__media"><button class="pdfchip" type="button" data-preview="pdf/bootcamp-zertifikat.jpg" aria-label="PDF-Vorschau anzeigen" data-i18n-aria="pdf_label"><svg class="pdfchip__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v13H7z M14 3v5h5"/></svg><span>PDF</span></button></div></div></li>
           <li class="station station--down station--now"><div class="station__card"><time data-i18n="ba_t">seit Okt 2026 · läuft gerade</time><h4 data-i18n="ba_h">B.A. UX-Design Studium</h4><small data-i18n="ba_s">DIPLOMA Hochschule · Fernstudium</small></div></li>
               </ol>
+              <section class="chat" aria-label="Chat mit Lina" data-i18n-aria="chat_label">
+                <p class="me-kicker" data-i18n="chat_kicker">Frag mich was</p>
+                <div class="chat__box">
+                  <header class="chat__head">
+                    <span class="chat__av" aria-hidden="true"><img src="profilbild.jpg" alt="" width="40" height="40"><b>LA</b></span>
+                    <div><p class="chat__name" data-i18n="chat_name">Lina</p><p class="chat__sub" data-i18n="chat_sub">Alle Antworten sind von mir vorbereitet – kein Bot.</p></div>
+                  </header>
+                  <div class="chat__log" role="log" aria-live="polite"></div>
+                  <div class="chat__opts"></div>
+                </div>
+              </section>
             </div>
 
           </div>
@@ -1223,7 +1264,45 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       bc_p: "Case Study: sameSpot",
       ba_t: "seit Okt 2026 · läuft gerade",
       ba_h: "B.A. UX-Design Studium",
-      ba_s: "DIPLOMA Hochschule · Fernstudium"
+      ba_s: "DIPLOMA Hochschule · Fernstudium",
+      sh_title: "Sag hi – Lina Melissa Arndt",
+      sh_h1: "Sag hi",
+      sh_kicker: "Sag hi",
+      sh_h2: "Sag hi! Schön, dass du da bist :)",
+      sh_p: "Ob UX/UI-Idee, Projekt, Austausch oder einfach ein kurzes Hallo – schreib mir, wie dir der Schnabel gewachsen ist. Ein steifes Anschreiben brauchst du dafür wirklich nicht.",
+      sh_copy: "E-Mail kopieren",
+      sh_copied: "Kopiert!",
+      sh_open: "oder direkt per Mail öffnen",
+      sh_knob0: "Kapsel ziehen: Sprüche",
+      sh_knob1: "Kapsel ziehen: Über mich",
+      sh_knob2: "Kapsel ziehen: E-Mail",
+      sh_knob3: "Kapsel ziehen: LinkedIn",
+      sh_fact_more: "Mehr über mich",
+      sh_open_li: "LinkedIn öffnen",
+      sh_mailtxt: "Schreib mir – ich freue mich auf jede Nachricht.",
+      sh_litxt: "Lass uns vernetzen – ich bin auf LinkedIn.",
+      sh_cap: "Kapsel öffnen",
+      sh_mail: "Mail mit Spruch",
+      sh_close: "Weglegen",
+      chat_kicker: "Frag mich was",
+      chat_name: "Lina",
+      chat_sub: "Alle Antworten sind von mir vorbereitet – kein Bot.",
+      chat_hello: "Hi! Schön, dass du bis hierher gescrollt hast. Such dir eine Frage aus, die Antworten habe ich schon vorbereitet :)",
+      chat_cta: "Sag hi →",
+      chat_cta_msg: "Mehr willst du wissen? Dann schreib mir doch einfach!",
+      chat_label: "Chat mit Lina",
+      q1: "Warum UX?",
+      a1: "Ich habe schon als Mediengestalterin ein Auge für alles, was gut aussieht. Im UX habe ich gemerkt, was mich wirklich packt: ein Problem tief verstehen, Ideen hin und her werfen und tüfteln, bis die Lösung einfach klickt.",
+      q2: "Wie kam der Wechsel aus der Mediengestaltung?",
+      a2: "Ich wollte nicht nur wissen, wie etwas aussieht, sondern warum es funktioniert. Darum erst das Google UX Certificate, dann das Product Design Bootcamp und jetzt das B.A.-Studium.",
+      q3: "Woran arbeitest du gerade?",
+      a3: "An meinem Portfolio, an der App sameSpot als Case Study und an meinem Fernstudium. Nebenbei übe ich Cartoon- und Sketch-Zeichnen auf dem iPad.",
+      q4: "Wie arbeitest du am liebsten?",
+      a4: "Erst zuhören und verstehen, dann skizzieren, dann testen. Am besten im Austausch, wenn Ideen hin und her fliegen.",
+      q5: "Was machst du neben dem Design?",
+      a5: "Ich zeichne, reise gern (Australien und Italien waren Highlights) und gehe ins Gym, um den Kopf freizukriegen.",
+      q6: "Bist du offen für neue Jobs?",
+      a6: "Ja! Ich suche einen Einstieg als UX/UI-Designerin im Raum Hamburg oder remote. Schreib mir gern."
     },
     en: {
       imp_title: "Imprint & Privacy – Lina Melissa Arndt",
@@ -1301,10 +1380,52 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       bc_p: "Case study: sameSpot",
       ba_t: "since Oct 2026 · ongoing",
       ba_h: "B.A. UX design studies",
-      ba_s: "DIPLOMA University · distance learning"
+      ba_s: "DIPLOMA University · distance learning",
+      sh_title: "Say hi – Lina Melissa Arndt",
+      sh_h1: "Say hi",
+      sh_kicker: "Say hi",
+      sh_h2: "Say hi! Glad you're here :)",
+      sh_p: "Whether it's a UX/UI idea, a project, a chat or just a quick hello – write to me however you like. You really don't need a stiff cover letter for that.",
+      sh_copy: "Copy email",
+      sh_copied: "Copied!",
+      sh_open: "or open in your mail app",
+      sh_knob0: "Pull a capsule: quotes",
+      sh_knob1: "Pull a capsule: about me",
+      sh_knob2: "Pull a capsule: email",
+      sh_knob3: "Pull a capsule: LinkedIn",
+      sh_fact_more: "More about me",
+      sh_open_li: "Open LinkedIn",
+      sh_mailtxt: "Write to me – I'm happy about every message.",
+      sh_litxt: "Let's connect – I'm on LinkedIn.",
+      sh_cap: "Open capsule",
+      sh_mail: "Email with this line",
+      sh_close: "Put away",
+      chat_kicker: "Ask me anything",
+      chat_name: "Lina",
+      chat_sub: "All answers are prepared by me – no bot.",
+      chat_hello: "Hi! Glad you scrolled all the way here. Pick a question, I've already prepared the answers :)",
+      chat_cta: "Say hi →",
+      chat_cta_msg: "Want to know more? Then just write to me!",
+      chat_label: "Chat with Lina",
+      q1: "Why UX?",
+      a1: "Even as a media designer I had an eye for everything that looks good. In UX I found what really grabs me: understanding a problem deeply, tossing ideas back and forth and tinkering until the solution just clicks.",
+      q2: "How did you move from media design?",
+      a2: "I didn't want to know only how something looks, but why it works. So first the Google UX Certificate, then the Product Design Bootcamp and now the B.A. studies.",
+      q3: "What are you working on right now?",
+      a3: "On my portfolio, on the sameSpot app as a case study and on my distance-learning degree. On the side I practise cartoon and sketch drawing on the iPad.",
+      q4: "How do you like to work?",
+      a4: "Listen and understand first, then sketch, then test. Best in exchange, when ideas fly back and forth.",
+      q5: "What do you do besides design?",
+      a5: "I draw, I love travelling (Australia and Italy were highlights) and I go to the gym to clear my head.",
+      q6: "Are you open to new jobs?",
+      a6: "Yes! I'm looking for an entry as a UX/UI designer in the Hamburg area or remote. Feel free to write to me."
     }
   };
-/* ---------- Hilfsfunktionen ---------- */
+
+
+
+
+  /* ---------- Hilfsfunktionen ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -1467,6 +1588,47 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
     cvRender();
   }
   function layoutMe() { place(); measure(); render(); }
+
+  /* ---------- Chat am Ende des Wegs: vorbereitete Fragen zum Anklicken ---------- */
+  (function () {
+    var chat = $(".chat"); if (!chat) { return; }
+    var log = $(".chat__log", chat), opts = $(".chat__opts", chat), av = $(".chat__av img", chat);
+    if (av) { av.addEventListener("error", function () { av.hidden = true; }); }
+    var Q = ["q1", "q2", "q3", "q4", "q5", "q6"], asked = {}, count = 0;
+    function txt(key) { var l = document.documentElement.lang === "en" ? "en" : "de"; return TEXT[l][key]; }
+    function bubble(who, key) {
+      var d = document.createElement("div"); d.className = "chat__msg chat__msg--" + who;
+      var s = document.createElement("span"); s.setAttribute("data-i18n", key); s.textContent = txt(key); d.appendChild(s);
+      log.appendChild(d); log.scrollTo({ top: log.scrollHeight, behavior: calm ? "auto" : "smooth" });
+      return d;
+    }
+    function typing() {
+      var d = document.createElement("div"); d.className = "chat__msg chat__msg--lina chat__typing"; d.setAttribute("aria-hidden", "true");
+      d.innerHTML = "<i></i><i></i><i></i>"; log.appendChild(d); log.scrollTo({ top: log.scrollHeight, behavior: calm ? "auto" : "smooth" });
+      return d;
+    }
+    function renderOpts() {
+      opts.innerHTML = "";
+      var rest = Q.filter(function (q) { return !asked[q]; });
+      rest.slice(0, 3).forEach(function (q) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "chat__opt"; b.setAttribute("data-q", q); b.setAttribute("data-i18n", q); b.textContent = txt(q); opts.appendChild(b);
+      });
+      if (count >= 3 || !rest.length) {
+        var a = document.createElement("a"); a.className = "chat__opt chat__opt--cta"; a.href = "sag-hi.html"; a.setAttribute("data-i18n", "chat_cta"); a.textContent = txt("chat_cta"); opts.appendChild(a);
+      }
+    }
+    opts.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-q]"); if (!b || opts.classList.contains("is-busy")) { return; }
+      var q = b.getAttribute("data-q"); asked[q] = true; count++; opts.classList.add("is-busy");
+      bubble("you", q); var t = typing();
+      setTimeout(function () {
+        t.remove(); bubble("lina", "a" + q.slice(1));
+        if (count === Q.length) { bubble("lina", "chat_cta_msg"); }
+        opts.classList.remove("is-busy"); renderOpts();
+      }, calm ? 0 : 850);
+    });
+    bubble("lina", "chat_hello"); renderOpts();
+  })();
 
   /* ---------- Medien-Stapel: fächern sich radial um die Mausposition auf ---------- */
   var fans = $$(".fan"), lastPointer = "mouse", closeTimers = new WeakMap();
@@ -1674,7 +1836,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
     '<g class="c-burst">' + burst + '</g></svg>';
   document.body.appendChild(cur);
   var dot = cur.querySelector(".c-dot"), bEl = cur.querySelector(".c-burst");
-  var SEL = "a, button, [role=button], .fan, .pdfchip, .me-btn, .chip, .pill, summary, label, select, input[type=submit]";
+  var SEL = "a, button, [role=button], .fan, .pdfchip, .me-btn, .chip, .pill, .cap, .sh-knob, .sh-btn, summary, label, select, input[type=submit]";
   var cv = document.createElement("canvas"); cv.width = cv.height = 1;
   var cx = cv.getContext("2d", { willReadFrequently: true }), lastSample = 0, tone = "dark";
 
