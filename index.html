@@ -359,7 +359,7 @@ a { color: inherit; }
 .content {
   flex: 1;
   min-width: 0;
-  max-width: 1280px;
+  max-width: 2400px;   /* wächst auf großen Bildschirmen mit (mehr Spalten, siehe unten) */
   min-height: 100vh;
   padding: 36px 32px 28px 40px;
   display: flex;
@@ -381,6 +381,9 @@ a { color: inherit; }
   align-items: start;
 }
 @media (max-width: 1000px) { .feed { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* große Bildschirme: mehr Spalten statt leerer Fläche rechts */
+@media (min-width: 1700px) { .feed { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 2200px) { .feed { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
 /* ---------- Eine Box (Testbox) ---------- */
 /*  Jede Box ist ein <button>, damit sie per Tastatur erreichbar ist.
@@ -500,6 +503,20 @@ button.pill::after { content: ""; position: absolute; inset: -6px; }   /* größ
 }
 .stamp:empty { display: none; }
 
+/* ---------- Pill + Datum passen sich der Kachelbreite an ---------- */
+.box { container-type: inline-size; }
+.pill { max-width: calc(100% - 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* schmale Kachel (z. B. 13-Zoll-Laptop): Datum wandert nach unten rechts, der Hashtag bleibt ganz lesbar */
+@container (max-width: 250px) {
+  .box:not(.box--free) .stamp { top: auto; bottom: 10px; }
+}
+/* Freigestellte Kacheln: Pill + Datum sitzen ÜBER dem Motiv, damit Schriftzüge nicht verdeckt werden */
+.box--free { display: flex; flex-flow: row wrap; align-items: center; gap: 6px; }
+.box--free .pill, .box--free .stamp { position: static; order: -1; }
+.box--free .pill { max-width: none; }
+.box--free .stamp { margin-left: auto; }
+.box--free .fold-stack, .box--free > img { flex: 0 0 100%; width: 100%; }
+
 /* ---------- Sortier-Schalter: oben rechts auf der Seite ---------- */
 .content { position: relative; }
 .feed-tools {
@@ -507,6 +524,8 @@ button.pill::after { content: ""; position: absolute; inset: -6px; }   /* größ
   display: inline-flex; gap: 2px; padding: 3px;
   border-radius: 999px; background: var(--side-bg); border: 1px solid rgba(255, 255, 255, .14);
 }
+/* Desktop: Feed beginnt unter dem Sortier-Schalter, damit er keine Kachel überdeckt */
+@media (min-width: 1001px) { .feed-wrap { margin-top: 26px; } }
 .sort-btn {
   -webkit-appearance: none; appearance: none; border: 0; background: transparent; cursor: pointer;
   padding: 5px 12px; border-radius: 999px; min-height: 28px;
@@ -905,7 +924,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
                Overview-Fensters: <article> wieder in <button type="button" aria-haspopup="dialog"> ändern und in
                script.js MODAL_ENABLED auf true setzen.
                Aufbau einer Box:
-               data-tags  : genau ein Hashtag (uxui, print, infografik, socialmedia, journal, fotos, zeichnungen, 3d)
+               data-tags  : ein oder mehrere Hashtags mit Leerzeichen, der erste ist der Haupt-Hashtag (uxui, print, infografik, socialmedia, journal, fotos, zeichnungen, 3d)
                data-title : Titel im Overview-Fenster
                --c        : Farbe, solange das Bild noch lädt (bzw. fehlt)
                box--media : Box passt sich dem Seitenverhältnis des Mediums an
@@ -986,11 +1005,8 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
             <time class="stamp" datetime="2021-11"></time>
           </article>
 
-          <article class="box box--media box--free box--free" data-n="18" data-date="2026-11" data-tags="print" data-title="Arch &amp; Barre">
-            <span class="fold-stack">
-              <img class="af-closed" src="feed/archandbarre_2.png" alt="">
-              <img class="af-open" data-modal src="feed/archandbarre_1.png" alt="">
-            </span>
+          <article class="box box--media" data-n="18" data-date="2026-11" data-tags="print 3d" data-title="Arch &amp; Barre" style="--c:#d9ddd3">
+            <img src="feed/archandbarre.png" alt="Arch &amp; Barre Flyer: zugeklappt, halb geöffnet und aufgeklappt in einem Pilates-Studio" loading="lazy">
             <button class="pill tile-tags" type="button"></button>
             <time class="stamp" datetime="2026-11"></time>
           </article>
